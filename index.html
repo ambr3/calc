@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Seclusa Calc">
-  <meta name="version" content="0.1.36">
+  <meta name="version" content="0.1.37">
 
   <!--
     Permissions-Policy in a <meta> tag is inert. Browsers only honour it as a
@@ -29,9 +29,9 @@
 
   <title>Seclusa Calc</title>
 
-  <script src="static/js/theme-boot.js?v=0.1.36"></script>
-  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.36">
-  <link rel="stylesheet" href="static/css/app.css?v=0.1.36">
+  <script src="static/js/theme-boot.js?v=0.1.37"></script>
+  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.37">
+  <link rel="stylesheet" href="static/css/app.css?v=0.1.37">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="static/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="static/icons/icon-192.png">
@@ -45,7 +45,10 @@
         <h1 class="brand"><span class="brand-mark">SECLUSA</span> CALC</h1>
         <span class="calc-badge-model">SCI</span>
       </div>
-      <button type="button" class="theme-btn" id="btn-theme" aria-haspopup="dialog" aria-controls="sheet-theme" aria-expanded="false">Theme</button>
+      <div class="calc-actions">
+        <button type="button" class="top-btn guide-btn" id="btn-guide" aria-haspopup="dialog" aria-controls="sheet-guide" aria-expanded="false" title="User manual and examples">Manual</button>
+        <button type="button" class="top-btn theme-btn" id="btn-theme" aria-haspopup="dialog" aria-controls="sheet-theme" aria-expanded="false">Theme</button>
+      </div>
     </header>
 
     <div class="readout" aria-live="polite">
@@ -141,7 +144,7 @@
     <footer class="calc-foot">
       <p>
         <a href="LICENSE">GPL-3.0</a>
-        · <span id="app-version">v0.1.36</span>
+        · <span id="app-version">v0.1.37</span>
         · Made with <span class="heart" role="img" aria-label="love">❤️</span> 🇬🇧
       </p>
     </footer>
@@ -166,11 +169,32 @@
   </div>
 </div>
 
+<div class="sheet sheet-guide" id="sheet-guide" role="dialog" aria-modal="true" aria-labelledby="guide-title" aria-hidden="true" inert>
+  <div class="guide-sticky">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="guide-head">
+      <div class="guide-head-text">
+        <h3 id="guide-title">User Manual</h3>
+        <span class="guide-subtitle">Every key, function &amp; worked example</span>
+      </div>
+      <button type="button" class="guide-close" id="btn-guide-close" aria-label="Close manual">Close</button>
+    </div>
+    <div class="guide-search-row">
+      <input type="text" class="guide-search" id="guide-search" placeholder="Search keys, functions, or examples…" autocomplete="off" spellcheck="false" aria-label="Search manual">
+      <button type="button" class="guide-search-clear" id="guide-search-clear" aria-label="Clear search" hidden>×</button>
+    </div>
+    <div class="guide-tabs" id="guide-tabs" role="tablist" aria-label="Manual sections"></div>
+    <p class="guide-status" id="guide-status" role="status" aria-live="polite" hidden></p>
+  </div>
+  <div class="guide-body" id="guide-body"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="static/js/store.js?v=0.1.36"></script>
-<script src="static/js/theme.js?v=0.1.36"></script>
-<script src="static/js/calc.js?v=0.1.36"></script>
-<script src="static/js/app.js?v=0.1.36"></script>
+<script src="static/js/store.js?v=0.1.37"></script>
+<script src="static/js/theme.js?v=0.1.37"></script>
+<script src="static/js/calc.js?v=0.1.37"></script>
+<script src="static/js/manual.js?v=0.1.37"></script>
+<script src="static/js/app.js?v=0.1.37"></script>
 </body>
 </html>

@@ -311,3 +311,42 @@ test("multiply and divide keys keep ×÷ on the expression", () => {
   assert.equal(s.ans, 10);
   assert.equal(s.expression, "20÷2=");
 });
+
+/* ---------------------------------------------------------------- manual */
+
+const { Manual } = load("manual.js");
+
+test("every runnable manual example matches Calc output", () => {
+  let checked = 0;
+  for (const sec of Manual.SECTIONS) {
+    for (const item of sec.items) {
+      for (const ex of item.examples || []) {
+        if (!ex.tryKeys) continue;
+        let s = Calc.createSession({ angleMode: ex.angleMode || "deg" });
+        for (const k of ex.tryKeys) s = Calc.applyKey(s, k);
+        assert.equal(s.error, false, `manual example errored: ${item.id} -> ${ex.input}`);
+        if (ex.dynamicResult) {
+          assert.ok(Number.isFinite(s.ans), `dynamic example not finite: ${ex.input}`);
+        } else {
+          assert.equal(
+            s.display,
+            ex.result,
+            `manual example mismatch (${item.id}): ${ex.input}`
+          );
+        }
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 40, `expected >= 40 verified examples, got ${checked}`);
+});
+
+test("manual covers every 2nd-layer mapping and tab section", () => {
+  const secondKeys = Object.keys(Calc.SECOND_MAP);
+  assert.equal(Manual.SECOND_REFERENCE.length, secondKeys.length);
+  const sectionCats = new Set(Manual.SECTIONS.map((s) => s.cat));
+  for (const tab of Manual.TABS) {
+    if (tab.id === "all") continue;
+    assert.ok(sectionCats.has(tab.id), `manual tab missing section: ${tab.id}`);
+  }
+});

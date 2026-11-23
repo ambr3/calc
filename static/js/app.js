@@ -11,7 +11,14 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var openSheetId = null;
+  var manualApi = null;
+  var manualMounted = false;
   var session = null;
+
+  var SHEET_TRIGGERS = {
+    "sheet-theme": "btn-theme",
+    "sheet-guide": "btn-guide"
+  };
 
   function toast(message) {
     var node = $("toast");
@@ -103,23 +110,64 @@
     if (window.Theme && window.Theme.paintBackground) window.Theme.paintBackground();
   }
 
+  function runExample(ex) {
+    if (!ex || !ex.tryKeys || !ex.tryKeys.length) return;
+    /* Examples are checked against an empty session. Keep the user's memory
+       and angle mode, and put both back once the example is on the LCD. */
+    var savedMode = session.angleMode;
+    var savedMemory = session.memory;
+    var mode = ex.angleMode || savedMode;
+    session = window.Calc.createSession({ angleMode: mode });
+    for (var i = 0; i < ex.tryKeys.length; i++) {
+      session = window.Calc.applyKey(session, ex.tryKeys[i]);
+    }
+    session.memory = savedMemory;
+    if (session.angleMode !== savedMode) {
+      session = window.Calc.applyKey(session, savedMode.toUpperCase());
+    }
+    saveSession();
+    paint();
+    closeSheet();
+    toast("Example loaded");
+  }
+
+  function ensureManualMounted() {
+    if (manualMounted || !window.Manual) return;
+    manualMounted = true;
+    manualApi = window.Manual.mount({
+      tabsEl: $("guide-tabs"),
+      bodyEl: $("guide-body"),
+      searchEl: $("guide-search"),
+      clearSearchEl: $("guide-search-clear"),
+      statusEl: $("guide-status"),
+      onTry: runExample
+    });
+  }
+
   function showSheet(id) {
     var sheet = $(id);
     var scrim = $("scrim");
     if (!sheet) return;
-    if (openSheetId && openSheetId !== id) closeSheet();
+    if (id === "sheet-guide") ensureManualMounted();
+    if (openSheetId && openSheetId !== id) closeSheet(false);
     openSheetId = id;
     sheet.classList.add("open");
     sheet.setAttribute("aria-hidden", "false");
     sheet.removeAttribute("inert");
     if (scrim) scrim.classList.add("open");
-    var btn = $("btn-theme");
+    var triggerId = SHEET_TRIGGERS[id];
+    var btn = triggerId ? $(triggerId) : null;
     if (btn) btn.setAttribute("aria-expanded", "true");
+    if (id === "sheet-guide") {
+      var closeBtn = $("btn-guide-close");
+      if (closeBtn) closeBtn.focus();
+    }
   }
 
-  function closeSheet() {
+  function closeSheet(restoreFocus) {
     if (!openSheetId) return;
-    var sheet = $(openSheetId);
+    var closingId = openSheetId;
+    var sheet = $(closingId);
     var scrim = $("scrim");
     if (sheet) {
       sheet.classList.remove("open");
@@ -127,9 +175,11 @@
       sheet.setAttribute("inert", "");
     }
     if (scrim) scrim.classList.remove("open");
-    var btn = $("btn-theme");
+    var triggerId = SHEET_TRIGGERS[closingId];
+    var btn = triggerId ? $(triggerId) : null;
     if (btn) btn.setAttribute("aria-expanded", "false");
     openSheetId = null;
+    if (restoreFocus !== false && btn) btn.focus();
   }
 
   function wireTheme() {
@@ -144,8 +194,23 @@
       });
     }
 
+    var guideBtn = $("btn-guide");
+    if (guideBtn) {
+      guideBtn.addEventListener("click", function () {
+        if (openSheetId === "sheet-guide") closeSheet();
+        else showSheet("sheet-guide");
+      });
+    }
+
+    var guideClose = $("btn-guide-close");
+    if (guideClose) {
+      guideClose.addEventListener("click", function () {
+        closeSheet();
+      });
+    }
+
     var scrim = $("scrim");
-    if (scrim) scrim.addEventListener("click", closeSheet);
+    if (scrim) scrim.addEventListener("click", function () { closeSheet(); });
 
     document.querySelectorAll("[data-theme-opt]").forEach(function (chip) {
       chip.addEventListener("click", function () {
@@ -157,7 +222,14 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && openSheetId) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        var search = $("guide-search");
+        if (openSheetId === "sheet-guide" && search && document.activeElement === search && manualApi && manualApi.hasQuery()) {
+          manualApi.clearSearch();
+          return;
+        }
         closeSheet();
         return;
       }
@@ -167,7 +239,7 @@
       var nodes = sheet.querySelectorAll("button, input, select, textarea, a[href]");
       var list = [];
       for (var i = 0; i < nodes.length; i++) {
-        if (nodes[i].disabled) continue;
+        if (nodes[i].disabled || nodes[i].offsetParent === null) continue;
         list.push(nodes[i]);
       }
       if (!list.length) return;
