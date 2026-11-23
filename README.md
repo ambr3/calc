@@ -8,7 +8,7 @@ and nothing you type is sent anywhere. Works offline once it has loaded.
 
 - Version 0.1.37
 - Arithmetic, parentheses, powers, roots, factorial, absolute value, sign, frac
-- `%` is Casio-style percent (`50%` → 0.5; `200×15%` → 30; `200+10%` → 220), not modulo
+- `%` is a percent of a value (`50%` → 0.5; `200×15%` → 30; `200+10%` → 220), not modulo
 - Trigonometry (sin / cos / tan / cot / sec / csc and inverses) with DEG / RAD / GRAD
 - Hyperbolic: sinh / cosh / tanh and inverses
 - ln, log₁₀, log₂, logᵇ, eˣ, 10ˣ, 2ˣ, ʸ√x, EE scientific notation

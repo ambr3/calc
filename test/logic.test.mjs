@@ -287,7 +287,7 @@ test("error flag survives session restore", () => {
   assert.equal(s.error, true);
 });
 
-test("percent is Casio-style not modulo", () => {
+test("percent is a share of a value, not remainder", () => {
   assert.ok(Math.abs(Calc.evaluate("50%").value - 0.5) < 1e-12);
   assert.ok(Math.abs(Calc.evaluate("200*15%").value - 30) < 1e-12);
   assert.ok(Math.abs(Calc.evaluate("200×15%").value - 30) < 1e-12);

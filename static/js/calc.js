@@ -194,7 +194,7 @@
     "!": { prec: 5, assoc: "L", arity: 1, postfix: true, fn: function (a) { return factorial(a); } }
   };
 
-  /* Casio-style %: rewrite into RPN. Not modulo.
+  /* Percent of a value, rewritten into RPN. Not remainder.
    *   n%     → n/100
    *   a×b%   → a×b/100
    *   a÷b%   → a÷b×100

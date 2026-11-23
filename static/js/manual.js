@@ -26,11 +26,11 @@
       body: "Type entire formulas like 2+3×(4+5) and press =. Standard order of operations and implicit multiplication (2π, 3(4+5)) work automatically."
     },
     {
-      title: "Blue 2nd shift",
+      title: "2nd shift",
       body: "Tap 2nd to flip dual-label keys to their alternate function (sin → asin, ( → comma). Resets automatically after one key."
     },
     {
-      title: "Casio-style %",
+      title: "Percent of a value",
       body: "Built for real calculations: 200+10% = 220 (tax/tip), 200−10% = 180 (discount), 200×15% = 30, and 50÷200% = 25."
     },
     {
@@ -72,7 +72,7 @@
   var KEYBOARD_SHORTCUTS = [
     { keys: ["0–9", "."], action: "Digits and decimal point", example: "12.5" },
     { keys: ["+", "-", "*", "/"], action: "Add, subtract, multiply (×), divide (÷)", example: "8*5 → 8×5" },
-    { keys: ["%"], action: "Casio-style percentage", example: "200+10% = 220" },
+    { keys: ["%"], action: "Percent of a value", example: "200+10% = 220" },
     { keys: ["^"], action: "Power (xʸ)", example: "2^10 = 1024" },
     { keys: ["(", ")"], action: "Grouping parentheses", example: "(2+3)*4 = 20" },
     { keys: ["!"], action: "Factorial (n!)", example: "5! = 120" },
@@ -234,7 +234,7 @@
       id: "display",
       cat: "display",
       title: "Display, Indicators & Device Controls",
-      intro: "Everything along the top bezel and inside the green LCD glass gives instant feedback and one-tap utilities.",
+      intro: "The status row and the display give immediate feedback and one-tap utilities.",
       items: [
         {
           id: "lcd-readout",
@@ -299,7 +299,7 @@
     {
       id: "shift",
       cat: "shift",
-      title: "The Blue 2nd Shift Layer & Comma Key",
+      title: "The 2nd Shift Layer & Comma Key",
       intro: "Many keys hold two functions. Tap 2nd once to reveal every secondary label directly on the keypad at full font size.",
       items: [
         {
@@ -349,15 +349,15 @@
     {
       id: "percent",
       cat: "percent",
-      title: "Casio-Style Percentage, Memory & Ans",
-      intro: "Percentage works the way real handheld calculators do — ideal for discounts, tax, tips, and ratios. Memory and Ans keep running totals effortless.",
+      title: "Percentage, Memory & Ans",
+      intro: "Percent is for discounts, tax, tips, and ratios. Memory and Ans keep running totals.",
       items: [
         {
           id: "percent-key",
           keys: [{ label: "%", tone: "op" }],
-          title: "Percentage (%) — Casio Style",
-          desc: "Unlike programming languages, % is NOT modulo. Standalone n% divides by 100. After × it finds b% of a; after + or − it adds or subtracts b% of a; after ÷ it finds what percentage a is of b (a ÷ b × 100).",
-          keywords: "percent percentage discount tax tip markup ratio casio",
+          title: "Percentage (%)",
+          desc: "Unlike programming languages, % is not remainder. Standalone n% divides by 100. After × it finds b% of a; after + or − it adds or subtracts b% of a; after ÷ it finds what percentage a is of b (a ÷ b × 100).",
+          keywords: "percent percentage discount tax tip markup ratio",
           examples: [
             {
               input: "50% =",

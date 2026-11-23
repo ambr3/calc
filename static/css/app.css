@@ -54,28 +54,28 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   --calc-shell-deep: #b8b5b0;
   --calc-shell-edge: #9a9792;
   --calc-inset: #c4c1bc;
-  --calc-lcd: #9aaa8e;
-  --calc-lcd-ink: #1a2a18;
-  --calc-lcd-dim: #3d4f38;
-  --calc-lcd-frame: #6a6864;
+  --calc-lcd: #f3f0ea;
+  --calc-lcd-ink: #1a1a1a;
+  --calc-lcd-dim: #6b6560;
+  --calc-lcd-frame: #2a2a2a;
   --key-digit: #f4f2ee;
   --key-digit-edge: #c8c4bc;
   --key-digit-ink: #1a1a1a;
   --key-fn: #5c5a58;
   --key-fn-edge: #3a3836;
   --key-fn-ink: #f0eeea;
-  --key-op: #c45e12;
-  --key-op-edge: #8a400c;
-  --key-op-ink: #fff8f2;
-  --key-warn: #a83a2e;
-  --key-warn-edge: #6e241c;
-  --key-warn-ink: #fff5f3;
+  --key-op: #5c5a58;
+  --key-op-edge: #3a3836;
+  --key-op-ink: var(--warm);
+  --key-warn: #5c5a58;
+  --key-warn-edge: #3a3836;
+  --key-warn-ink: var(--warm-strong);
   --key-eq: #1f1e1c;
   --key-eq-edge: #000;
   --key-eq-ink: #f5f3ef;
-  --key-shift: #2f5f8a;
-  --key-shift-edge: #1a3a58;
-  --key-shift-ink: #f2f7fc;
+  --key-shift: #5c5a58;
+  --key-shift-edge: #3a3836;
+  --key-shift-ink: var(--warm);
   --calc-foot-ink: #5c5955;
 
   position: relative;
@@ -112,28 +112,28 @@ html[data-theme="dark"] .calc {
   --calc-shell-deep: #1a1a1a;
   --calc-shell-edge: #0a0a0a;
   --calc-inset: #1f1f1f;
-  --calc-lcd: #6f7f62;
-  --calc-lcd-ink: #0e160c;
-  --calc-lcd-dim: #24301f;
-  --calc-lcd-frame: #111;
+  --calc-lcd: #161616;
+  --calc-lcd-ink: #f5f5f5;
+  --calc-lcd-dim: #8a8a8a;
+  --calc-lcd-frame: #0a0a0a;
   --key-digit: #3a3a3a;
   --key-digit-edge: #151515;
   --key-digit-ink: #f2f2f2;
   --key-fn: #4a4846;
   --key-fn-edge: #1c1b1a;
   --key-fn-ink: #e8e6e2;
-  --key-op: #c45e12;
-  --key-op-edge: #6e3208;
-  --key-op-ink: #fff8f2;
-  --key-warn: #b04034;
-  --key-warn-edge: #5c2018;
-  --key-warn-ink: #fff5f3;
+  --key-op: #4a4846;
+  --key-op-edge: #1c1b1a;
+  --key-op-ink: var(--warm);
+  --key-warn: #4a4846;
+  --key-warn-edge: #1c1b1a;
+  --key-warn-ink: var(--warm-strong);
   --key-eq: #0a0a0a;
   --key-eq-edge: #000;
   --key-eq-ink: #f5f3ef;
-  --key-shift: #3a6a96;
-  --key-shift-edge: #1a3550;
-  --key-shift-ink: #f2f7fc;
+  --key-shift: #4a4846;
+  --key-shift-edge: #1c1b1a;
+  --key-shift-ink: var(--warm);
   --calc-foot-ink: #b0ada8;
 }
 
@@ -172,14 +172,6 @@ html[data-theme="dark"] .calc {
 
 .brand-mark {
   color: var(--warm);
-}
-
-.calc-badge-model {
-  flex: none;
-  font-size: 9px;
-  font-weight: 650;
-  letter-spacing: 0.18em;
-  color: color-mix(in srgb, var(--calc-shell-edge) 70%, transparent);
 }
 
 .calc-actions {
@@ -265,18 +257,7 @@ html[data-theme="dark"] .theme-btn[aria-expanded="true"] {
   gap: 4px;
   overflow: hidden;
   color: var(--calc-lcd-ink);
-  background-image:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--calc-lcd) 88%, #fff) 0%,
-      var(--calc-lcd) 55%,
-      color-mix(in srgb, var(--calc-lcd) 82%, #000) 100%),
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      color-mix(in srgb, #000 4%, transparent) 2px,
-      color-mix(in srgb, #000 4%, transparent) 3px
-    );
+  background: var(--calc-lcd);
   box-shadow:
     0 0 0 1px color-mix(in srgb, #000 18%, transparent) inset,
     0 8px 16px color-mix(in srgb, #000 12%, transparent) inset;
@@ -367,8 +348,8 @@ html[data-theme="dark"] .theme-btn[aria-expanded="true"] {
   display: inline;
   margin: 0;
   font: inherit;
-  /* Dulled after equals — answer stays full black ink. */
-  color: color-mix(in srgb, var(--calc-lcd-dim) 38%, var(--calc-lcd));
+  /* Dulled after equals — answer stays full ink. */
+  color: var(--calc-lcd-dim);
   font-weight: 600;
 }
 
@@ -382,7 +363,8 @@ html[data-theme="dark"] .theme-btn[aria-expanded="true"] {
   text-shadow: 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
 }
 
-.display.is-error { color: #6a1c14; }
+.display.is-error { color: #8f2a22; }
+html[data-theme="dark"] .display.is-error { color: #f0b0a8; }
 
 /* ---------------------------------------------------------------- keypad */
 
@@ -495,13 +477,9 @@ html[data-theme="dark"] .theme-btn[aria-expanded="true"] {
       color-mix(in srgb, var(--key-shift) 78%, #000) 100%);
 }
 .key-shift[aria-pressed="true"] {
-  color: var(--key-op-ink);
-  border-color: var(--key-op-edge);
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--key-op) 88%, #fff) 0%,
-      var(--key-op) 55%,
-      color-mix(in srgb, var(--key-op) 80%, #000) 100%);
+  color: #1a0c04;
+  border-color: var(--warm-strong);
+  background: var(--warm);
 }
 
 .key-zero { grid-column: span 1; }
@@ -942,29 +920,21 @@ html[data-theme="dark"] .mk-digit {
   border-color: #151515;
 }
 .mk-fn {
-  background: #545250;
+  background: #4a4846;
   color: #f4f2ee;
   border-color: #2f2e2c;
 }
-.mk-op {
-  background: #c45e12;
-  color: #fff8f2;
-  border-color: #7e3a0a;
-}
-.mk-warn {
-  background: #a83a2e;
-  color: #fff5f3;
-  border-color: #6b221a;
+.mk-op,
+.mk-warn,
+.mk-shift {
+  background: #4a4846;
+  color: var(--warm);
+  border-color: #2f2e2c;
 }
 .mk-eq {
   background: linear-gradient(180deg, #ffc56a 0%, #f07a14 60%, #c45e12 100%);
   color: #1a0c04;
   border-color: #8a3a08;
-}
-.mk-shift {
-  background: #2f5f8a;
-  color: #f2f7fc;
-  border-color: #1a3a58;
 }
 .mk-chip {
   background: var(--surface-3);
@@ -1265,7 +1235,6 @@ html[data-theme="dark"] .mk-digit {
 }
 
 @media (max-width: 360px) {
-  .calc-badge-model { display: none; }
   .m-shift-grid { grid-template-columns: 1fr; }
   .m-kb-keys { flex: 0 0 88px; }
 }
