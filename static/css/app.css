@@ -64,18 +64,18 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   --key-fn: #5c5a58;
   --key-fn-edge: #3a3836;
   --key-fn-ink: #f0eeea;
-  --key-op: #5c5a58;
-  --key-op-edge: #3a3836;
-  --key-op-ink: var(--warm);
-  --key-warn: #5c5a58;
-  --key-warn-edge: #3a3836;
-  --key-warn-ink: var(--warm-strong);
+  --key-op: #d08a3c;
+  --key-op-edge: #8a4c14;
+  --key-op-ink: #2a1408;
+  --key-warn: #3c2e28;
+  --key-warn-edge: #1e1612;
+  --key-warn-ink: #f6efe6;
   --key-eq: #1f1e1c;
   --key-eq-edge: #000;
   --key-eq-ink: #f5f3ef;
-  --key-shift: #5c5a58;
-  --key-shift-edge: #3a3836;
-  --key-shift-ink: var(--warm);
+  --key-shift: #c9a27a;
+  --key-shift-edge: #8a6a48;
+  --key-shift-ink: #2a160c;
   --calc-foot-ink: #5c5955;
 
   position: relative;
@@ -122,18 +122,18 @@ html[data-theme="dark"] .calc {
   --key-fn: #4a4846;
   --key-fn-edge: #1c1b1a;
   --key-fn-ink: #e8e6e2;
-  --key-op: #4a4846;
-  --key-op-edge: #1c1b1a;
-  --key-op-ink: var(--warm);
-  --key-warn: #4a4846;
-  --key-warn-edge: #1c1b1a;
-  --key-warn-ink: var(--warm-strong);
+  --key-op: #c47a32;
+  --key-op-edge: #6a3810;
+  --key-op-ink: #1c0e06;
+  --key-warn: #4a3832;
+  --key-warn-edge: #241814;
+  --key-warn-ink: #f6efe6;
   --key-eq: #0a0a0a;
   --key-eq-edge: #000;
   --key-eq-ink: #f5f3ef;
-  --key-shift: #4a4846;
-  --key-shift-edge: #1c1b1a;
-  --key-shift-ink: var(--warm);
+  --key-shift: #b8926a;
+  --key-shift-edge: #6a5040;
+  --key-shift-ink: #1c1008;
   --calc-foot-ink: #b0ada8;
 }
 
@@ -924,12 +924,35 @@ html[data-theme="dark"] .mk-digit {
   color: #f4f2ee;
   border-color: #2f2e2c;
 }
-.mk-op,
-.mk-warn,
+.mk-op {
+  background: #d08a3c;
+  color: #2a1408;
+  border-color: #8a4c14;
+}
+.mk-warn {
+  background: #3c2e28;
+  color: #f6efe6;
+  border-color: #1e1612;
+}
 .mk-shift {
-  background: #4a4846;
-  color: var(--warm);
-  border-color: #2f2e2c;
+  background: #c9a27a;
+  color: #2a160c;
+  border-color: #8a6a48;
+}
+html[data-theme="dark"] .mk-op {
+  background: #c47a32;
+  color: #1c0e06;
+  border-color: #6a3810;
+}
+html[data-theme="dark"] .mk-warn {
+  background: #4a3832;
+  color: #f6efe6;
+  border-color: #241814;
+}
+html[data-theme="dark"] .mk-shift {
+  background: #b8926a;
+  color: #1c1008;
+  border-color: #6a5040;
 }
 .mk-eq {
   background: linear-gradient(180deg, #ffc56a 0%, #f07a14 60%, #c45e12 100%);

@@ -60,7 +60,6 @@
     { primary: "(", alt: ",", note: "Argument separator comma" },
     { primary: ")", alt: "|x|", note: "Absolute value abs(x)" },
     { primary: "n!", alt: "nPr", note: "Permutations npr(n, r)" },
-    { primary: "nCr", alt: "nPr", note: "Permutations npr(n, r)" },
     { primary: "floor", alt: "round", note: "Nearest integer" },
     { primary: "ceil", alt: "trunc", note: "Drop decimal part" },
     { primary: "±", alt: "EE", note: "Scientific exponent" },
@@ -890,7 +889,7 @@
             { label: "2nd → nPr", tone: "shift" }
           ],
           title: "Factorial (n!), Combinations (nCr) & Permutations (nPr)",
-          desc: "n! is the factorial of a whole number from 0 to 170 (0! is 1). A fraction, a negative, or anything above 170 shows Error. nCr counts unordered choices of r items from n. nPr (2nd + nCr or 2nd + n!) counts ordered arrangements.",
+          desc: "n! is the factorial of a whole number from 0 to 170 (0! is 1). A fraction, a negative, or anything above 170 shows Error. nCr counts unordered choices of r items from n. nPr (2nd + n!) counts ordered arrangements.",
           syntax: "n! · ncr(n, r) · npr(n, r)",
           keywords: "factorial n! ncr npr combinations permutations probability counting",
           examples: [
@@ -909,8 +908,8 @@
             {
               input: "npr(5, 2) =",
               result: "20",
-              note: "Ordered arrangements of 2 from 5",
-              tryKeys: ["2nd", "ncr", "5", "2nd", "(", "2", ")", "="]
+              note: "Ordered arrangements of 2 from 5 (2nd + n!)",
+              tryKeys: ["2nd", "!", "5", "2nd", "(", "2", ")", "="]
             }
           ]
         },

@@ -24,7 +24,7 @@
  *     they hard-reload: new hashes, old bytes.
  */
 
-const VERSION = "0.1.37";
+const VERSION = "0.1.38";
 const CACHE_PREFIX = "seclusa-calc-";
 const CACHE = `${CACHE_PREFIX}v${VERSION}`;
 
@@ -57,12 +57,14 @@ const PRECACHE = [
  * visitor's storage without bound — caused entirely by someone else, on an
  * app whose whole point is keeping data on the device.
  *
- * Only the two shapes this app actually emits are kept: no query, and the `?v=`
- * stamp for cache-busting. `URL.search` includes the leading `?`. Everything
- * else is served from the network and never written down.
+ * Only the two shapes this app actually emits are kept: no query, and this
+ * build's exact `?v=` stamp. `URL.search` includes the leading `?`. A wider
+ * `?v=` pattern would store every distinct version a link asked for, and
+ * nothing reclaims those entries until VERSION changes. Everything else is
+ * served from the network and never written down.
  */
 function cacheable(url) {
-  return url.search === "" || /^\?v=[0-9][\d.]*$/.test(url.search);
+  return url.search === "" || url.search === "?v=" + VERSION;
 }
 
 /**

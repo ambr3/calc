@@ -6,7 +6,7 @@ and nothing you type is sent anywhere. Works offline once it has loaded.
 
 ## What it does
 
-- Version 0.1.37
+- Version 0.1.38
 - Arithmetic, parentheses, powers, roots, factorial, absolute value, sign, frac
 - `%` is a percent of a value (`50%` → 0.5; `200×15%` → 30; `200+10%` → 220), not modulo
 - Trigonometry (sin / cos / tan / cot / sec / csc and inverses) with DEG / RAD / GRAD
@@ -39,7 +39,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 | `(` `)` `!` | Grouping / factorial |
 | `Enter` or `=` | Evaluate |
 | `Backspace` | Delete last (`C`) |
-| `Delete` or `Escape` | All clear (`AC`) |
+| `Delete` or `Escape` | All clear (`AC`). Escape closes an open sheet first |
 | `p` | π |
 | `e` | e (ignored with Ctrl/Cmd/Alt) |
 

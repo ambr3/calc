@@ -3,9 +3,9 @@
  *
  * Everything the app knows lives on this device. There is no account, no
  * server and no network call anywhere in this file or in the app that uses it.
- * The service worker's `connect-src 'none'` makes that enforced rather than
- * promised — the browser refuses the requests even if a future edit tried to
- * make them.
+ * The page content-security policy `connect-src 'none'` makes that enforced
+ * rather than promised — the browser refuses the requests even if a future
+ * edit tried to make them.
  *
  * STORAGE CAN BE BLOCKED, AND NOTHING BREAKS
  *

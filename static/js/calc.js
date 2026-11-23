@@ -63,6 +63,7 @@
   function permutations(n, r) {
     if (!isFiniteNumber(n) || !isFiniteNumber(r)) return NaN;
     if (n < 0 || r < 0 || Math.floor(n) !== n || Math.floor(r) !== r || r > n) return NaN;
+    if (r > MAX_FACT) return Infinity;
     var out = 1;
     for (var i = 0; i < r; i++) out *= n - i;
     return out;
@@ -72,6 +73,7 @@
     if (!isFiniteNumber(n) || !isFiniteNumber(r)) return NaN;
     if (n < 0 || r < 0 || Math.floor(n) !== n || Math.floor(r) !== r || r > n) return NaN;
     r = Math.min(r, n - r);
+    if (r > MAX_FACT) return Infinity;
     var out = 1;
     for (var i = 1; i <= r; i++) out = (out * (n - r + i)) / i;
     return Math.round(out);
@@ -574,7 +576,7 @@
     sqrt: "cbrt", "x^y": "root", "x²": "x³",
     "π": "φ", e: "rand",
     "(": ",", ")": "abs",
-    "!": "npr", ncr: "npr",
+    "!": "npr",
     floor: "round", ceil: "trunc",
     cot: "sec", csc: "atan2",
     "%": "frac", "1/x": "sign",

@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Seclusa Calc">
-  <meta name="version" content="0.1.37">
+  <meta name="version" content="0.1.38">
 
   <!--
     Permissions-Policy in a <meta> tag is inert. Browsers only honour it as a
@@ -25,13 +25,13 @@
     request even if it wanted to. `frame-ancestors` is deliberately absent:
     browsers ignore it inside <meta>.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; child-src 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; child-src 'none'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests">
 
   <title>Seclusa Calc</title>
 
-  <script src="static/js/theme-boot.js?v=0.1.37"></script>
-  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.37">
-  <link rel="stylesheet" href="static/css/app.css?v=0.1.37">
+  <script src="static/js/theme-boot.js?v=0.1.38"></script>
+  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.38">
+  <link rel="stylesheet" href="static/css/app.css?v=0.1.38">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="static/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="static/icons/icon-192.png">
@@ -97,7 +97,7 @@
 
       <!-- combinatorics / clear -->
       <button type="button" class="key key-fn" data-key="!"><span class="k-main">n!</span><span class="k-alt">nPr</span></button>
-      <button type="button" class="key key-fn" data-key="ncr"><span class="k-main">nCr</span><span class="k-alt">nPr</span></button>
+      <button type="button" class="key key-fn" data-key="ncr">nCr</button>
       <button type="button" class="key key-fn" data-key="floor"><span class="k-main">floor</span><span class="k-alt">round</span></button>
       <button type="button" class="key key-fn" data-key="ceil"><span class="k-main">ceil</span><span class="k-alt">trunc</span></button>
       <button type="button" class="key key-warn" data-key="AC">AC</button>
@@ -143,7 +143,7 @@
     <footer class="calc-foot">
       <p>
         <a href="LICENSE">GPL-3.0</a>
-        · <span id="app-version">v0.1.37</span>
+        · <span id="app-version">v0.1.38</span>
         · Made with <span class="heart" role="img" aria-label="love">❤️</span> 🇬🇧
       </p>
     </footer>
@@ -190,10 +190,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="static/js/store.js?v=0.1.37"></script>
-<script src="static/js/theme.js?v=0.1.37"></script>
-<script src="static/js/calc.js?v=0.1.37"></script>
-<script src="static/js/manual.js?v=0.1.37"></script>
-<script src="static/js/app.js?v=0.1.37"></script>
+<script src="static/js/store.js?v=0.1.38"></script>
+<script src="static/js/theme.js?v=0.1.38"></script>
+<script src="static/js/calc.js?v=0.1.38"></script>
+<script src="static/js/manual.js?v=0.1.38"></script>
+<script src="static/js/app.js?v=0.1.38"></script>
 </body>
 </html>

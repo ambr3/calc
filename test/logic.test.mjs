@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -287,6 +288,23 @@ test("error flag survives session restore", () => {
   assert.equal(s.error, true);
 });
 
+test("2nd plus n! is nPr and nCr stays nCr", () => {
+  let s = Calc.createSession();
+  s = Calc.applyKey(s, "2nd");
+  s = Calc.applyKey(s, "!");
+  assert.equal(s.expression, "npr(");
+  s = Calc.createSession();
+  s = Calc.applyKey(s, "2nd");
+  s = Calc.applyKey(s, "ncr");
+  assert.equal(s.expression, "ncr(");
+  assert.equal(s.second, false);
+});
+
+test("huge permutation and combination counts are rejected", () => {
+  assert.equal(Calc.evaluate("npr(200,180)").ok, false);
+  assert.equal(Calc.evaluate("ncr(400,200)").ok, false);
+});
+
 test("percent is a share of a value, not remainder", () => {
   assert.ok(Math.abs(Calc.evaluate("50%").value - 0.5) < 1e-12);
   assert.ok(Math.abs(Calc.evaluate("200*15%").value - 30) < 1e-12);
@@ -339,6 +357,23 @@ test("every runnable manual example matches Calc output", () => {
     }
   }
   assert.ok(checked >= 40, `expected >= 40 verified examples, got ${checked}`);
+});
+
+test("service worker caches only this build's version query", () => {
+  const source = readFileSync(join(here, "..", "sw.js"), "utf8");
+  const version = source.match(/const VERSION = "([^"]+)"/)[1];
+  const self = {
+    addEventListener() {},
+    location: { origin: "https://calc.test" },
+  };
+  const sandbox = { self, URL, Response, caches: {}, fetch() {} };
+  vm.runInNewContext(source + "\nself.cacheable = cacheable;", sandbox, { filename: "sw.js" });
+  const cacheable = sandbox.self.cacheable;
+  assert.equal(cacheable(new URL("https://calc.test/")), true);
+  assert.equal(cacheable(new URL("https://calc.test/app.css?v=" + version)), true);
+  assert.equal(cacheable(new URL("https://calc.test/?v=1")), false);
+  assert.equal(cacheable(new URL("https://calc.test/?v=0.0.1")), false);
+  assert.equal(cacheable(new URL("https://calc.test/?x=1")), false);
 });
 
 test("manual covers every 2nd-layer mapping and tab section", () => {
