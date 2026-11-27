@@ -17,6 +17,7 @@
     { id: "trig", label: "Trig & Angles" },
     { id: "powers", label: "Powers & Logs" },
     { id: "tools", label: "Math Tools" },
+    { id: "convert", label: "Unit Converter" },
     { id: "keyboard", label: "Keyboard" }
   ];
 
@@ -34,8 +35,12 @@
       body: "Built for real calculations: 200+10% = 220 (tax/tip), 200−10% = 180 (discount), 200×15% = 30, and 50÷200% = 25."
     },
     {
+      title: "Unit converter",
+      body: "Tap Conv (bottom-right) to convert across 11 categories right on the LCD, then tap →Calc to drop the converted result back into your calculation."
+    },
+    {
       title: "Private & offline",
-      body: "Zero accounts, tracking, or network calls. Your last result, memory, angle mode, and theme stay on this device."
+      body: "Zero accounts, tracking, or network calls. Your last result, memory, angle mode, converter units, and theme stay on this device."
     }
   ];
 
@@ -77,7 +82,7 @@
     { keys: ["!"], action: "Factorial (n!)", example: "5! = 120" },
     { keys: ["Enter", "="], action: "Evaluate expression", example: "Shows expr=answer" },
     { keys: ["Backspace"], action: "Delete last character (⌫)", example: "Fixes last digit" },
-    { keys: ["Delete", "Esc"], action: "All clear (AC); Esc also closes open sheets", example: "Resets display to 0" },
+    { keys: ["Delete", "Esc"], action: "All clear (AC); Esc closes open sheets or exits Converter first", example: "Resets display to 0" },
     { keys: ["p"], action: "Insert π (ignored with Ctrl/Cmd/Alt)", example: "2p → 2π" },
     { keys: ["e"], action: "Insert Euler’s number e (ignored with Ctrl/Cmd/Alt)", example: "e^2" }
   ];
@@ -920,10 +925,10 @@
             { label: "ceil", tone: "fn" },
             { label: "2nd → round", tone: "shift" },
             { label: "2nd → trunc", tone: "shift" },
-            { label: "frac", tone: "fn" }
+            { label: "2nd → frac", tone: "shift" }
           ],
           title: "Rounding & Decimal Parts (floor, ceil, round, trunc, frac)",
-          desc: "floor rounds down (−∞); ceil rounds up (+∞); round (2nd + floor) rounds to nearest integer; trunc (2nd + ceil) chops off decimals toward zero; frac (dedicated bottom-right key or 2nd + %) returns only the decimal part (x − trunc(x)).",
+          desc: "floor rounds down (−∞); ceil rounds up (+∞); round (2nd + floor) rounds to nearest integer; trunc (2nd + ceil) chops off decimals toward zero; frac (2nd + %) returns only the decimal part (x − trunc(x)).",
           syntax: "floor(x) · ceil(x) · round(x) · trunc(x) · frac(x)",
           keywords: "floor ceil round trunc truncate frac fractional integer decimal",
           examples: [
@@ -954,8 +959,8 @@
             {
               input: "frac(7.45) =",
               result: "0.45",
-              note: "Keeps only the decimal part",
-              tryKeys: ["frac", "7", ".", "4", "5", ")", "="]
+              note: "2nd + %: keeps only the decimal part",
+              tryKeys: ["2nd", "%", "7", ".", "4", "5", ")", "="]
             }
           ]
         },
@@ -1027,6 +1032,60 @@
               result: "12",
               note: "Larger of two values",
               tryKeys: ["max", "1", "2", "2nd", "(", "7", ")", "="]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: "convert",
+      cat: "convert",
+      title: "Built-in Unit Converter (Conv)",
+      intro: "Tap Conv at the bottom-right of the keypad to switch the calculator into a full offline unit converter across 11 categories (78 units). Your last category and units stay saved on this device.",
+      items: [
+        {
+          id: "conv-open-categories",
+          keys: [
+            { label: "Conv", tone: "shift" },
+            { label: "⇄", tone: "op" },
+            { label: "Calc", tone: "shift" }
+          ],
+          title: "Opening, Categories & Swap",
+          desc: "Tap Conv to open the converter right inside the calculator chassis. If the calculator already shows a number or answer, it loads automatically so you can convert it at once (typing any digit starts a fresh number). Pick any of the 11 categories — Length, Mass, Temperature, Volume, Area, Speed, Time, Pressure, Energy, Data (binary 1024), or Angle — choose From and To units, and tap ⇄ to swap direction. Tap Calc (or press Esc) to return to the calculator without changing its expression.",
+          keywords: "convert unit converter length mass temperature volume area speed time pressure energy data angle swap",
+          examples: [
+            {
+              input: "Length: 100 km → mi",
+              result: "62.137119 mi",
+              note: "Kilometres to miles"
+            },
+            {
+              input: "Temperature: 100 °C → °F",
+              result: "212 °F",
+              note: "Exact Celsius, Fahrenheit, and Kelvin formulas"
+            },
+            {
+              input: "Data: 1 GB → MB",
+              result: "1024 MB",
+              note: "Binary powers of 1024"
+            }
+          ]
+        },
+        {
+          id: "conv-bridge",
+          keys: [
+            { label: "Ans", tone: "fn" },
+            { label: "→Calc", tone: "eq" },
+            { label: "Copy", tone: "chip" }
+          ],
+          title: "Sending Values Between Converter & Calc",
+          desc: "Type numbers on the converter keypad (0–9, ., ±, EE, AC, ⌫) or with a desktop keyboard. Tap Ans to pull the calculator’s last answer into the converter. Tap →Calc (or press Enter / =) to drop the converted number straight into the calculator so you can keep calculating with it. Tap Copy on the LCD to copy just the converted number.",
+          keywords: "send to calc ans bridge copy keyboard enter escape",
+          examples: [
+            {
+              input: "5 × 12 = → Conv → 60 mi → km → →Calc",
+              result: "96.56064",
+              note: "Feeds Calc answer into Conv and sends the result back to Calc"
             }
           ]
         }

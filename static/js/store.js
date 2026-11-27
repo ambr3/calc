@@ -24,7 +24,9 @@
   "use strict";
 
   var KEY_DATA = "seclusa.calc.data";
+  var KEY_CONVERT = "seclusa.calc.convert";
   var KEY_SETTINGS = "seclusa.calc.settings";
+  var MAX_JSON_CHARS = 8192;
 
   /*
    * The theme key is the one the shared template already uses, so the
@@ -89,6 +91,10 @@
   function readJSON(key, fallback) {
     var raw = readRaw(key);
     if (raw === null || raw === "") return fallback;
+    if (raw.length > MAX_JSON_CHARS) {
+      removeRaw(key);
+      return fallback;
+    }
     try {
       var parsed = JSON.parse(raw);
       return parsed === null || parsed === undefined ? fallback : parsed;
@@ -210,9 +216,20 @@
     return value;
   }
 
+  function getConvert() {
+    var value = readJSON(KEY_CONVERT, {});
+    return value && typeof value === "object" ? value : {};
+  }
+
+  function setConvert(value) {
+    writeJSON(KEY_CONVERT, value);
+    return value;
+  }
+
   /** Removes everything the app owns, and nothing else. */
   function clearAll() {
     removeRaw(KEY_DATA);
+    removeRaw(KEY_CONVERT);
     removeRaw(KEY_SETTINGS);
     removeRaw(KEY_THEME);
   }
@@ -220,6 +237,8 @@
   window.Store = {
     getData: getData,
     setData: setData,
+    getConvert: getConvert,
+    setConvert: setConvert,
     getSettings: getSettings,
     setSettings: setSettings,
     getTheme: getTheme,

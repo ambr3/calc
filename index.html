@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Seclusa Calc">
-  <meta name="version" content="0.1.38">
+  <meta name="version" content="0.1.39">
 
   <!--
     Permissions-Policy in a <meta> tag is inert. Browsers only honour it as a
@@ -29,9 +29,9 @@
 
   <title>Seclusa Calc</title>
 
-  <script src="static/js/theme-boot.js?v=0.1.38"></script>
-  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.38">
-  <link rel="stylesheet" href="static/css/app.css?v=0.1.38">
+  <script src="static/js/theme-boot.js?v=0.1.39"></script>
+  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.39">
+  <link rel="stylesheet" href="static/css/app.css?v=0.1.39">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="static/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="static/icons/icon-192.png">
@@ -56,6 +56,8 @@
           <button type="button" class="angle-chip" id="angle-mode" aria-pressed="false" title="Cycle degrees / radians / gradians">DEG</button>
           <span class="mem-chip" id="second-indicator" hidden>2nd</span>
           <span class="mem-chip" id="mem-indicator" hidden>M</span>
+          <span class="mem-chip is-second" id="conv-indicator" hidden>CONV</span>
+          <span class="mem-chip" id="conv-cat-chip" hidden></span>
           <button type="button" class="angle-chip copy-chip" id="btn-copy" title="Copy answer">Copy</button>
         </div>
         <div class="readout-line" id="readout-line"><span class="expr" id="expr" hidden></span><span class="display" id="display">0</span></div>
@@ -137,13 +139,55 @@
       <button type="button" class="key key-fn" data-key="EE">EE</button>
       <button type="button" class="key key-fn" data-key="rad">rad</button>
       <button type="button" class="key key-fn key-stack" data-key="grad"><span class="k-arrow" aria-hidden="true">→</span><span class="k-main">grad</span></button>
-      <button type="button" class="key key-fn" data-key="frac">frac</button>
+      <button type="button" class="key key-conv" id="btn-conv" data-key="CONV" aria-pressed="false" title="Unit converter">Conv</button>
+    </div>
+
+    <div class="conv-pane" id="conv-pane" role="region" aria-label="Unit converter" tabindex="-1" hidden>
+      <div class="conv-cats" id="conv-cats" role="tablist" aria-label="Unit categories"></div>
+
+      <div class="conv-units">
+        <div class="conv-selects">
+          <label class="conv-field" for="conv-from">
+            <span class="conv-field-label">From</span>
+            <select id="conv-from" class="conv-select" aria-label="From unit"></select>
+          </label>
+          <label class="conv-field" for="conv-to">
+            <span class="conv-field-label">To</span>
+            <select id="conv-to" class="conv-select" aria-label="To unit"></select>
+          </label>
+        </div>
+        <button type="button" class="key key-op conv-swap" id="conv-swap" data-conv-key="swap" aria-label="Swap units" title="Swap units">⇄</button>
+      </div>
+
+      <div class="conv-pad" id="conv-pad" role="group" aria-label="Converter keys">
+        <button type="button" class="key" data-conv-key="7">7</button>
+        <button type="button" class="key" data-conv-key="8">8</button>
+        <button type="button" class="key" data-conv-key="9">9</button>
+        <button type="button" class="key key-warn" data-conv-key="AC">AC</button>
+        <button type="button" class="key key-warn" data-conv-key="C" aria-label="Backspace">⌫</button>
+
+        <button type="button" class="key" data-conv-key="4">4</button>
+        <button type="button" class="key" data-conv-key="5">5</button>
+        <button type="button" class="key" data-conv-key="6">6</button>
+        <button type="button" class="key key-fn" data-conv-key="±" aria-label="Toggle sign">±</button>
+        <button type="button" class="key key-fn" data-conv-key="EE" aria-label="Scientific exponent">EE</button>
+
+        <button type="button" class="key" data-conv-key="1">1</button>
+        <button type="button" class="key" data-conv-key="2">2</button>
+        <button type="button" class="key" data-conv-key="3">3</button>
+        <button type="button" class="key key-fn" data-conv-key="ANS" title="Load last calculator answer">Ans</button>
+        <button type="button" class="key key-eq conv-send" data-conv-key="SEND" title="Send converted value to calculator">→Calc</button>
+
+        <button type="button" class="key conv-span-2" data-conv-key="0">0</button>
+        <button type="button" class="key" data-conv-key=".">.</button>
+        <button type="button" class="key key-conv conv-span-2" id="btn-conv-exit" data-conv-key="EXIT" title="Return to calculator">Calc</button>
+      </div>
     </div>
 
     <footer class="calc-foot">
       <p>
         <a href="LICENSE">GPL-3.0</a>
-        · <span id="app-version">v0.1.38</span>
+        · <span id="app-version">v0.1.39</span>
         · Made with <span class="heart" role="img" aria-label="love">❤️</span> 🇬🇧
       </p>
     </footer>
@@ -190,10 +234,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="static/js/store.js?v=0.1.38"></script>
-<script src="static/js/theme.js?v=0.1.38"></script>
-<script src="static/js/calc.js?v=0.1.38"></script>
-<script src="static/js/manual.js?v=0.1.38"></script>
-<script src="static/js/app.js?v=0.1.38"></script>
+<script src="static/js/store.js?v=0.1.39"></script>
+<script src="static/js/theme.js?v=0.1.39"></script>
+<script src="static/js/calc.js?v=0.1.39"></script>
+<script src="static/js/convert.js?v=0.1.39"></script>
+<script src="static/js/manual.js?v=0.1.39"></script>
+<script src="static/js/app.js?v=0.1.39"></script>
 </body>
 </html>

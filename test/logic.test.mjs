@@ -116,15 +116,42 @@ test("corrupt data is dropped rather than thrown", () => {
 
 test("clearing removes the app's own keys and nothing else", () => {
   const storage = {
-    _v: { "seclusa.calc.data": "{}", "somebody.elses.key": "keep me" },
+    _v: {
+      "seclusa.calc.data": "{}",
+      "seclusa.calc.convert": JSON.stringify({ category: "mass", from: "kg", to: "lb", value: "5" }),
+      "somebody.elses.key": "keep me"
+    },
     getItem(k) { return k in this._v ? this._v[k] : null; },
     setItem(k, v) { this._v[k] = String(v); },
     removeItem(k) { delete this._v[k]; },
   };
   const { Store } = load("store.js", { localStorage: storage });
+  assert.deepEqual(Store.getConvert(), { category: "mass", from: "kg", to: "lb", value: "5" });
   Store.clearAll();
   assert.equal(storage.getItem("seclusa.calc.data"), null);
+  assert.equal(storage.getItem("seclusa.calc.convert"), null);
   assert.equal(storage.getItem("somebody.elses.key"), "keep me");
+});
+
+test("oversized stored JSON is dropped", () => {
+  const storage = {
+    _v: { "seclusa.calc.convert": JSON.stringify({ value: "1".repeat(9000) }) },
+    getItem(k) { return k in this._v ? this._v[k] : null; },
+    setItem(k, v) { this._v[k] = String(v); },
+    removeItem(k) { delete this._v[k]; },
+  };
+  const { Store } = load("store.js", { localStorage: storage });
+  assert.deepEqual(Store.getConvert(), {});
+  assert.equal(storage.getItem("seclusa.calc.convert"), null);
+});
+
+test("convert store works in memory fallback mode", () => {
+  const { Store } = load("store.js", { localStorage: null });
+  assert.equal(Store.isPersistent(), false);
+  Store.setConvert({ category: "temperature", from: "C", to: "F", value: "-40" });
+  assert.deepEqual(Store.getConvert(), { category: "temperature", from: "C", to: "F", value: "-40" });
+  Store.clearAll();
+  assert.deepEqual(Store.getConvert(), {});
 });
 
 /* ------------------------------------------------------------------- calc */
@@ -384,4 +411,185 @@ test("manual covers every 2nd-layer mapping and tab section", () => {
     if (tab.id === "all") continue;
     assert.ok(sectionCats.has(tab.id), `manual tab missing section: ${tab.id}`);
   }
+});
+
+/* --------------------------------------------------------------- convert */
+
+const { Convert } = load("convert.js");
+
+test("convert covers all 11 categories accurately", () => {
+  assert.equal(Convert.CATEGORIES.length, 11);
+  assert.ok(Math.abs(Convert.convert("length", 1, "m", "ft") - 3.280839895) < 1e-9);
+  assert.ok(Math.abs(Convert.convert("length", 1, "mi", "km") - 1.609344) < 1e-9);
+  assert.ok(Math.abs(Convert.convert("mass", 1, "kg", "lb") - (1 / 0.45359237)) < 1e-9);
+  assert.equal(Convert.convert("temperature", 0, "C", "F"), 32);
+  assert.equal(Convert.convert("temperature", 100, "C", "F"), 212);
+  assert.equal(Convert.convert("temperature", -40, "C", "F"), -40);
+  assert.ok(Math.abs(Convert.convert("temperature", 32, "F", "K") - 273.15) < 1e-9);
+  assert.equal(Convert.convert("temperature", 0, "K", "C"), -273.15);
+  assert.ok(Math.abs(Convert.convert("volume", 3.785411784, "L", "gal_us") - 1) < 1e-9);
+  assert.ok(Math.abs(Convert.convert("area", 1, "ha", "m2") - 10000) < 1e-9);
+  assert.ok(Math.abs(Convert.convert("speed", 1, "kn", "mps") - 1852 / 3600) < 1e-12);
+  assert.ok(Math.abs(Convert.convert("speed", 1, "kmh", "mps") - 1000 / 3600) < 1e-12);
+  assert.equal(Convert.convert("time", 1, "h", "s"), 3600);
+  assert.equal(Convert.convert("pressure", 1, "bar", "Pa"), 1e5);
+  assert.equal(Convert.convert("energy", 1, "kWh", "J"), 3.6e6);
+  assert.equal(Convert.convert("data", 8, "bit", "B"), 1);
+  assert.equal(Convert.convert("data", 1, "GB", "MB"), 1024);
+  assert.ok(Math.abs(Convert.convert("angle", 180, "deg", "rad") - Math.PI) < 1e-9);
+  assert.equal(Convert.convert("mass", 42, "kg", "kg"), 42);
+  assert.equal(Convert.convert("length", 0, "m", "ft"), 0);
+});
+
+test("convert rejects invalid category, unit, or value", () => {
+  assert.ok(Number.isNaN(Convert.convert("length", NaN, "m", "ft")));
+  assert.ok(Number.isNaN(Convert.convert("nope", 1, "m", "ft")));
+  assert.ok(Number.isNaN(Convert.convert("length", 1, "m", "nope")));
+});
+
+test("convert parseInput and format handle grouping, decimals, and exponents", () => {
+  assert.equal(Convert.parseInput("1,5"), 1.5);
+  assert.equal(Convert.parseInput("1,234.56"), 1234.56);
+  assert.equal(Convert.parseInput("1.234,56"), 1234.56);
+  assert.equal(Convert.parseInput("1.234"), 1.234);
+  assert.equal(Convert.parseInput("1,234e2"), 123400);
+  assert.ok(Number.isNaN(Convert.parseInput("")));
+  assert.ok(Number.isNaN(Convert.parseInput("abc")));
+  assert.equal(Convert.format(0), "0");
+  assert.equal(Convert.format(2.5), "2.5");
+  assert.equal(Convert.format(1e-7), "1e-7");
+  assert.equal(Convert.format(1.25e9), "1.25e9");
+  assert.equal(Convert.format(NaN), "—");
+});
+
+test("convert normalizeState validates units, caps huge values, and keeps zero", () => {
+  const bad = Convert.normalizeState(
+    { category: "nope", from: "x", to: "y", value: "9" },
+    { category: "length", from: "m", to: "ft", value: "1" }
+  );
+  assert.deepEqual(bad, { category: "length", from: "m", to: "ft", value: "9" });
+
+  const huge = "9".repeat(200);
+  const capped = Convert.normalizeState({ category: "length", from: "m", to: "ft", value: huge });
+  assert.equal(capped.value.length, Convert.MAX_VALUE_CHARS);
+
+  const zero = Convert.normalizeState({ category: "temperature", from: "C", to: "F", value: 0 });
+  assert.equal(zero.value, "0");
+  assert.equal(zero.category, "temperature");
+});
+
+test("convert shortUnit formats compact LCD symbols", () => {
+  assert.equal(Convert.shortUnit({ id: "C" }), "°C");
+  assert.equal(Convert.shortUnit({ id: "gal_us" }), "gal US");
+  assert.equal(Convert.shortUnit({ id: "kmh" }), "km/h");
+  assert.equal(Convert.shortUnit({ id: "kg" }), "kg");
+  assert.equal(Convert.shortUnit(null), "");
+});
+
+test("convert applyConvKey handles digits, fresh seed, sign, EE, backspace, AC, and swap", () => {
+  let s = { category: "length", from: "m", to: "ft", value: "100", fresh: true };
+  s = Convert.applyConvKey(s, "5");
+  assert.equal(s.value, "5");
+  assert.equal(s.fresh, false);
+  s = Convert.applyConvKey(s, ".");
+  s = Convert.applyConvKey(s, ".");
+  s = Convert.applyConvKey(s, "2");
+  assert.equal(s.value, "5.2");
+  s = Convert.applyConvKey(s, "±");
+  assert.equal(s.value, "-5.2");
+  s = Convert.applyConvKey(s, "±");
+  assert.equal(s.value, "5.2");
+  s = Convert.applyConvKey(s, "EE");
+  s = Convert.applyConvKey(s, "±");
+  s = Convert.applyConvKey(s, "3");
+  assert.equal(s.value, "5.2e-3");
+  s = Convert.applyConvKey(s, ".");
+  assert.equal(s.value, "5.2e-3");
+  s = Convert.applyConvKey(s, "C");
+  assert.equal(s.value, "5.2e-");
+  s = Convert.applyConvKey(s, "AC");
+  assert.equal(s.value, "0");
+  assert.equal(s.fresh, true);
+  s = Convert.applyConvKey(s, "±");
+  s = Convert.applyConvKey(s, "4");
+  s = Convert.applyConvKey(s, "0");
+  assert.equal(s.value, "-40");
+
+  let sw = { category: "length", from: "m", to: "ft", value: "1", fresh: true };
+  sw = Convert.applyConvKey(sw, "swap");
+  assert.equal(sw.from, "ft");
+  assert.equal(sw.to, "m");
+  assert.equal(sw.fresh, true);
+  sw = Convert.applyConvKey(sw, "swap");
+  assert.equal(sw.from, "m");
+  assert.equal(sw.to, "ft");
+  assert.ok(Math.abs(Convert.parseInput(sw.value) - 1) < 1e-5);
+});
+
+test("convert same-unit conversion is exact with no float drift or overflow", () => {
+  assert.equal(Convert.convert("temperature", 0.0001, "C", "C"), 0.0001);
+  assert.equal(Convert.convert("temperature", -40, "F", "F"), -40);
+  assert.equal(Convert.convert("length", 1e307, "km", "km"), 1e307);
+  assert.ok(Number.isNaN(Convert.convert("temperature", 1, "nope", "nope")));
+  assert.ok(Number.isNaN(Convert.convert("length", 1, "nope", "nope")));
+});
+
+test("convert applyConvKey handles fresh minus, fresh backspace, fresh EE, char limit, and bad swap", () => {
+  /* Keyboard '-' on fresh value starts a negative number instead of negating default '1'. */
+  let k = { category: "temperature", from: "C", to: "F", value: "1", fresh: true };
+  k = Convert.applyConvKey(k, "-");
+  assert.equal(k.value, "-");
+  assert.equal(k.fresh, false);
+  k = Convert.applyConvKey(k, "4");
+  k = Convert.applyConvKey(k, "0");
+  assert.equal(k.value, "-40");
+
+  /* Keypad '±' on fresh seeded value negates that value. */
+  let seeded = { category: "temperature", from: "C", to: "F", value: "100", fresh: true };
+  seeded = Convert.applyConvKey(seeded, "±");
+  assert.equal(seeded.value, "-100");
+  assert.equal(seeded.fresh, false);
+
+  /* Backspace 'C' deletes one character even when fresh is true. */
+  let bs = { category: "length", from: "m", to: "ft", value: "12345", fresh: true };
+  bs = Convert.applyConvKey(bs, "C");
+  assert.equal(bs.value, "1234");
+  assert.equal(bs.fresh, false);
+  let bsOne = { category: "length", from: "m", to: "ft", value: "5", fresh: true };
+  bsOne = Convert.applyConvKey(bsOne, "C");
+  assert.equal(bsOne.value, "0");
+  assert.equal(bsOne.fresh, true);
+
+  /* EE on a fresh scientific-notation value starts a new 1e entry. */
+  let ee = { category: "length", from: "m", to: "nm", value: "1e-6", fresh: true };
+  ee = Convert.applyConvKey(ee, "EE");
+  assert.equal(ee.value, "1e");
+  assert.equal(ee.fresh, false);
+
+  /* 64-char limit is enforced across digits, dot, sign, and EE. */
+  let full = { category: "length", from: "m", to: "ft", value: "9".repeat(Convert.MAX_VALUE_CHARS), fresh: false };
+  assert.equal(Convert.applyConvKey(full, "1").value.length, Convert.MAX_VALUE_CHARS);
+  assert.equal(Convert.applyConvKey(full, ".").value.length, Convert.MAX_VALUE_CHARS);
+  assert.equal(Convert.applyConvKey(full, "±").value.length, Convert.MAX_VALUE_CHARS);
+  assert.equal(Convert.applyConvKey(full, "EE").value.length, Convert.MAX_VALUE_CHARS);
+
+  /* Swap keeps value safely when input is incomplete or conversion overflows. */
+  const inc = Convert.applyConvKey({ category: "length", from: "m", to: "ft", value: "1e", fresh: false }, "swap");
+  assert.equal(inc.value, "1e");
+  assert.equal(inc.from, "ft");
+  assert.equal(inc.to, "m");
+  const ovf = Convert.applyConvKey({ category: "length", from: "km", to: "nm", value: "1e308", fresh: false }, "swap");
+  assert.equal(ovf.value, "1e308");
+  assert.equal(ovf.from, "nm");
+  assert.equal(ovf.to, "km");
+});
+
+test("manual converter examples match Convert output", () => {
+  const convSec = Manual.SECTIONS.find((s) => s.id === "convert");
+  assert.ok(convSec);
+  const results = convSec.items.flatMap((it) => (it.examples || []).map((ex) => ex.result));
+  assert.ok(results.includes(`${Convert.format(Convert.convert("length", 100, "km", "mi"))} ${Convert.shortUnit("mi")}`));
+  assert.ok(results.includes(`${Convert.format(Convert.convert("temperature", 100, "C", "F"))} ${Convert.shortUnit("F")}`));
+  assert.ok(results.includes(`${Convert.format(Convert.convert("data", 1, "GB", "MB"))} ${Convert.shortUnit("MB")}`));
+  assert.ok(results.includes(Calc.format(Convert.convert("length", 60, "mi", "km"))));
 });

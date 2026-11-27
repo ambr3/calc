@@ -14,6 +14,16 @@
   var manualApi = null;
   var manualMounted = false;
   var session = null;
+  var convMode = false;
+  var convState = null;
+  var calcDirtyForConv = false;
+
+  var CONV_DEFAULTS = {
+    category: "length",
+    from: "m",
+    to: "ft",
+    value: "1"
+  };
 
   var SHEET_TRIGGERS = {
     "sheet-theme": "btn-theme",
@@ -46,6 +56,239 @@
     return window.Calc.normalizeSession(window.Store.getData());
   }
 
+  function loadConvState() {
+    var raw = window.Store && window.Store.getConvert ? window.Store.getConvert() : {};
+    var hasSaved = !!(raw && typeof raw === "object" && typeof raw.value === "string" && raw.value !== "");
+    var norm = window.Convert
+      ? window.Convert.normalizeState(raw, CONV_DEFAULTS)
+      : { category: CONV_DEFAULTS.category, from: CONV_DEFAULTS.from, to: CONV_DEFAULTS.to, value: CONV_DEFAULTS.value };
+    return {
+      category: norm.category,
+      from: norm.from,
+      to: norm.to,
+      value: norm.value,
+      fresh: !hasSaved
+    };
+  }
+
+  function saveConvState() {
+    if (!convState || !window.Store || !window.Store.setConvert) return;
+    window.Store.setConvert({
+      category: convState.category,
+      from: convState.from,
+      to: convState.to,
+      value: convState.value
+    });
+  }
+
+  function formatSeedForConv(num) {
+    if (window.Calc && window.Calc.format) {
+      var s = window.Calc.format(num);
+      if (s && s !== "Error") return s;
+    }
+    return window.Convert.format(num);
+  }
+
+  function readCalcSeed() {
+    if (!session || session.error) return null;
+    if (session.justEvaluated && typeof session.ans === "number" && isFinite(session.ans)) {
+      return session.ans;
+    }
+    var src = String(session.expression || "").replace(/=\s*$/, "").trim();
+    if (!src || /\brand\b/i.test(src)) return null;
+    var res = window.Calc.evaluate(src, { angleMode: session.angleMode, ans: session.ans });
+    return res.ok && isFinite(res.value) ? res.value : null;
+  }
+
+  function currentConvResult() {
+    var cat = window.Convert.categoryById(convState.category);
+    var fromUnit = window.Convert.unitById(cat, convState.from);
+    var toUnit = window.Convert.unitById(cat, convState.to);
+    var parsed = window.Convert.parseInput(convState.value);
+    var value = isFinite(parsed)
+      ? window.Convert.convert(convState.category, parsed, convState.from, convState.to)
+      : NaN;
+    var formatted = isFinite(value) ? window.Convert.format(value) : "—";
+    return {
+      cat: cat,
+      fromUnit: fromUnit,
+      toUnit: toUnit,
+      parsed: parsed,
+      value: value,
+      formatted: formatted
+    };
+  }
+
+  function fillConvSelect(select, cat, selectedId) {
+    if (!select || !cat) return;
+    if (select.replaceChildren) select.replaceChildren();
+    else while (select.firstChild) select.removeChild(select.firstChild);
+    for (var i = 0; i < cat.units.length; i++) {
+      var unit = cat.units[i];
+      var opt = document.createElement("option");
+      opt.value = unit.id;
+      opt.textContent = unit.label;
+      if (unit.id === selectedId) opt.selected = true;
+      select.appendChild(opt);
+    }
+  }
+
+  function paintConvControls() {
+    if (!window.Convert || !convState) return;
+    var catsRow = $("conv-cats");
+    if (catsRow) {
+      if (!catsRow.childNodes.length) {
+        for (var i = 0; i < window.Convert.CATEGORIES.length; i++) {
+          var c = window.Convert.CATEGORIES[i];
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "conv-cat";
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("data-conv-cat", c.id);
+          btn.textContent = c.label;
+          catsRow.appendChild(btn);
+        }
+      }
+      var btns = catsRow.querySelectorAll("[data-conv-cat]");
+      for (var j = 0; j < btns.length; j++) {
+        var active = btns[j].getAttribute("data-conv-cat") === convState.category;
+        btns[j].setAttribute("aria-selected", String(active));
+      }
+    }
+    var cat = window.Convert.categoryById(convState.category);
+    fillConvSelect($("conv-from"), cat, convState.from);
+    fillConvSelect($("conv-to"), cat, convState.to);
+  }
+
+  function paintConv() {
+    if (!window.Convert || !convState) return;
+    var expr = $("expr");
+    var display = $("display");
+    var angle = $("angle-mode");
+    var mem = $("mem-indicator");
+    var second = $("second-indicator");
+    var convInd = $("conv-indicator");
+    var convCat = $("conv-cat-chip");
+    var convBtn = $("btn-conv");
+    var r = currentConvResult();
+    var fromSym = window.Convert.shortUnit(r.fromUnit);
+    var toSym = window.Convert.shortUnit(r.toUnit);
+
+    if (angle) angle.hidden = true;
+    if (mem) mem.hidden = true;
+    if (second) second.hidden = true;
+    if (convInd) convInd.hidden = false;
+    if (convCat) {
+      convCat.hidden = !r.cat;
+      convCat.textContent = r.cat ? r.cat.label.toUpperCase() : "";
+    }
+    if (convBtn) convBtn.setAttribute("aria-pressed", "true");
+    var copyBtn = $("btn-copy");
+    if (copyBtn) copyBtn.title = "Copy result";
+    document.body.classList.remove("is-second");
+
+    if (expr) {
+      expr.hidden = false;
+      expr.textContent = (convState.value || "0") + (fromSym ? " " + fromSym : "") + " =";
+    }
+    if (display) {
+      display.classList.remove("is-error");
+      display.textContent = r.formatted + (r.formatted !== "—" && toSym ? " " + toSym : "");
+    }
+    var line = $("readout-line");
+    if (line) line.classList.add("is-conv");
+    fitLcdType();
+    if (line && line.scrollHeight > line.clientHeight + 1) {
+      line.scrollTop = line.scrollHeight;
+    } else if (line) {
+      line.scrollTop = 0;
+    }
+  }
+
+  function focusConvPane() {
+    var pane = $("conv-pane");
+    if (pane && pane.focus) pane.focus({ preventScroll: true });
+  }
+
+  function enterConv() {
+    if (!window.Convert) return;
+    if (session && session.second) {
+      session.second = false;
+      saveSession();
+    }
+    if (calcDirtyForConv) {
+      var seed = readCalcSeed();
+      if (seed !== null) {
+        convState.value = formatSeedForConv(seed);
+        convState.fresh = true;
+        saveConvState();
+      }
+      calcDirtyForConv = false;
+    }
+    convMode = true;
+    var pad = $("keypad");
+    var pane = $("conv-pane");
+    if (pad) pad.hidden = true;
+    if (pane) pane.hidden = false;
+    paintConvControls();
+    paintConv();
+    focusConvPane();
+  }
+
+  function exitConv(restoreFocus) {
+    if (!convMode) return;
+    convMode = false;
+    var pad = $("keypad");
+    var pane = $("conv-pane");
+    if (pane) pane.hidden = true;
+    if (pad) pad.hidden = false;
+    paint();
+    if (restoreFocus !== false) {
+      var btn = $("btn-conv");
+      if (btn) btn.focus();
+    }
+  }
+
+  function pullAnsToConv() {
+    if (!window.Convert || !convState) return;
+    var val = session && typeof session.ans === "number" && isFinite(session.ans)
+      ? session.ans
+      : readCalcSeed();
+    if (val === null || !isFinite(val)) {
+      toast("No Calc answer");
+      return;
+    }
+    convState.value = formatSeedForConv(val);
+    convState.fresh = true;
+    saveConvState();
+    paintConv();
+    toast("Loaded Ans");
+  }
+
+  function sendConvToCalc() {
+    if (!window.Convert || !convState) return;
+    var r = currentConvResult();
+    if (!isFinite(r.value)) {
+      toast("Nothing to send");
+      return;
+    }
+    var formatted = window.Calc.format(r.value);
+    if (formatted === "Error") {
+      toast("Value out of range");
+      return;
+    }
+    session.expression = formatted;
+    session.display = formatted;
+    session.ans = r.value;
+    session.justEvaluated = false;
+    session.error = false;
+    session.second = false;
+    calcDirtyForConv = false;
+    saveSession();
+    exitConv();
+    toast("Sent to Calc");
+  }
+
   /** Size LCD type so exactly two rows fit the current glass, any device. */
   function fitLcdType() {
     var line = $("readout-line");
@@ -57,12 +300,24 @@
   }
 
   function paint() {
+    if (convMode) {
+      paintConv();
+      return;
+    }
     var expr = $("expr");
     var display = $("display");
     var angle = $("angle-mode");
     var mem = $("mem-indicator");
     var second = $("second-indicator");
+    var convInd = $("conv-indicator");
+    var convCat = $("conv-cat-chip");
+    var convBtn = $("btn-conv");
     var shiftBtn = document.querySelector('[data-key="2nd"]');
+    if (convInd) convInd.hidden = true;
+    if (convCat) convCat.hidden = true;
+    if (convBtn) convBtn.setAttribute("aria-pressed", "false");
+    var copyBtn = $("btn-copy");
+    if (copyBtn) copyBtn.title = "Copy answer";
     if (expr) {
       var showExpr = !!session.justEvaluated && !session.error && !!session.expression;
       expr.hidden = !showExpr;
@@ -73,14 +328,16 @@
       display.textContent = session.display || "0";
       display.classList.toggle("is-error", !!session.error);
     }
-    fitLcdType();
     var line = $("readout-line");
+    if (line) line.classList.remove("is-conv");
+    fitLcdType();
     if (line && line.scrollHeight > line.clientHeight + 1) {
       line.scrollTop = line.scrollHeight;
     } else if (line) {
       line.scrollTop = 0;
     }
     if (angle) {
+      angle.hidden = false;
       var modeLabel = session.angleMode === "rad" ? "RAD"
         : session.angleMode === "grad" ? "GRAD" : "DEG";
       angle.textContent = modeLabel;
@@ -100,7 +357,13 @@
   }
 
   function press(key) {
+    var prevExpr = session.expression;
+    var prevDisp = session.display;
+    var prevAns = session.ans;
     session = window.Calc.applyKey(session, key);
+    if (session.expression !== prevExpr || session.display !== prevDisp || session.ans !== prevAns) {
+      calcDirtyForConv = true;
+    }
     saveSession();
     paint();
   }
@@ -112,6 +375,7 @@
 
   function runExample(ex) {
     if (!ex || !ex.tryKeys || !ex.tryKeys.length) return;
+    if (convMode) exitConv(false);
     /* Examples are checked against an empty session. Keep the user's memory
        and angle mode, and put both back once the example is on the LCD. */
     var savedMode = session.angleMode;
@@ -125,6 +389,7 @@
     if (session.angleMode !== savedMode) {
       session = window.Calc.applyKey(session, savedMode.toUpperCase());
     }
+    calcDirtyForConv = true;
     saveSession();
     paint();
     closeSheet();
@@ -256,22 +521,126 @@
     });
   }
 
+  function wireConv() {
+    if (!window.Convert) return;
+
+    var catsRow = $("conv-cats");
+    if (catsRow) {
+      catsRow.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-conv-cat]");
+        if (!btn) return;
+        var next = btn.getAttribute("data-conv-cat");
+        var cat = window.Convert.categoryById(next);
+        if (!cat) return;
+        convState.category = next;
+        convState.from = cat.units[0].id;
+        convState.to = cat.units[1] ? cat.units[1].id : cat.units[0].id;
+        saveConvState();
+        paintConvControls();
+        paintConv();
+      });
+    }
+
+    var fromSel = $("conv-from");
+    if (fromSel) {
+      fromSel.addEventListener("change", function () {
+        convState.from = fromSel.value;
+        saveConvState();
+        paintConv();
+      });
+    }
+
+    var toSel = $("conv-to");
+    if (toSel) {
+      toSel.addEventListener("change", function () {
+        convState.to = toSel.value;
+        saveConvState();
+        paintConv();
+      });
+    }
+
+    var swapBtn = $("conv-swap");
+    if (swapBtn) {
+      swapBtn.addEventListener("click", function () {
+        convState = window.Convert.applyConvKey(convState, "swap");
+        saveConvState();
+        paintConvControls();
+        paintConv();
+      });
+    }
+
+    var convPad = $("conv-pad");
+    if (convPad) {
+      convPad.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-conv-key]");
+        if (!btn || !convPad.contains(btn)) return;
+        var k = btn.getAttribute("data-conv-key");
+        if (k === "EXIT") { exitConv(); return; }
+        if (k === "SEND") { sendConvToCalc(); return; }
+        if (k === "ANS") { pullAnsToConv(); return; }
+        convState = window.Convert.applyConvKey(convState, k);
+        saveConvState();
+        paintConv();
+      });
+    }
+  }
+
   function wireKeys() {
     var pad = $("keypad");
     if (!pad) return;
     pad.addEventListener("click", function (event) {
       var btn = event.target.closest("[data-key]");
       if (!btn || !pad.contains(btn)) return;
-      press(btn.getAttribute("data-key"));
+      var k = btn.getAttribute("data-key");
+      if (k === "CONV") {
+        enterConv();
+        return;
+      }
+      press(k);
     });
 
     document.addEventListener("keydown", function (event) {
       if (openSheetId) return;
       var target = event.target;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+      var key = event.key;
+
+      if (convMode) {
+        if (key === "Escape") {
+          event.preventDefault();
+          exitConv();
+          return;
+        }
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+          return;
+        }
+        if (key === "Enter" || key === "=") {
+          if (key === "Enter" && target && target.tagName === "BUTTON") {
+            return;
+          }
+          event.preventDefault();
+          sendConvToCalc();
+          return;
+        }
+        var convKey = null;
+        if (key === "Backspace") convKey = "C";
+        else if (key === "Delete") convKey = "AC";
+        else if ((key === "e" || key === "E") && !event.ctrlKey && !event.metaKey && !event.altKey) convKey = "EE";
+        else if (key === "-" && !event.ctrlKey && !event.metaKey && !event.altKey) convKey = "-";
+        else if (/^[0-9.]$/.test(key) && !event.ctrlKey && !event.metaKey && !event.altKey) convKey = key;
+
+        if (convKey !== null) {
+          event.preventDefault();
+          if (target && target.tagName === "BUTTON") focusConvPane();
+          convState = window.Convert.applyConvKey(convState, convKey);
+          saveConvState();
+          paintConv();
+        }
         return;
       }
-      var key = event.key;
+
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+        return;
+      }
       var map = {
         "0": "0", "1": "1", "2": "2", "3": "3", "4": "4",
         "5": "5", "6": "6", "7": "7", "8": "8", "9": "9",
@@ -299,8 +668,10 @@
 
   function boot() {
     session = loadSession();
+    convState = loadConvState();
     wireTheme();
     wireKeys();
+    wireConv();
     paint();
     window.addEventListener("resize", function () {
       fitLcdType();
@@ -323,14 +694,22 @@
     var copyBtn = $("btn-copy");
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
-        var text = session && session.error
-          ? ""
-          : (session && session.display ? String(session.display) : "");
-        if (!text || text === "Error") {
+        var text = "";
+        var okMsg = "Copied answer";
+        if (convMode && window.Convert && convState) {
+          var r = currentConvResult();
+          text = isFinite(r.value) ? r.formatted : "";
+          okMsg = "Copied result";
+        } else {
+          text = session && session.error
+            ? ""
+            : (session && session.display ? String(session.display) : "");
+        }
+        if (!text || text === "Error" || text === "—") {
           toast("Nothing to copy");
           return;
         }
-        var done = function () { toast("Copied answer"); };
+        var done = function () { toast(okMsg); };
         var fail = function () { toast("Copy failed"); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done).catch(fail);
@@ -359,6 +738,9 @@
       clearBtn.addEventListener("click", function () {
         window.Store.clearAll();
         session = window.Calc.createSession();
+        convState = loadConvState();
+        calcDirtyForConv = false;
+        if (convMode) paintConvControls();
         window.Theme.set("dark");
         syncThemeChrome();
         paint();

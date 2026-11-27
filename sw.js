@@ -24,7 +24,7 @@
  *     they hard-reload: new hashes, old bytes.
  */
 
-const VERSION = "0.1.38";
+const VERSION = "0.1.39";
 const CACHE_PREFIX = "seclusa-calc-";
 const CACHE = `${CACHE_PREFIX}v${VERSION}`;
 
@@ -39,6 +39,7 @@ const PRECACHE = [
   `./static/js/theme.js?v=${VERSION}`,
   `./static/js/store.js?v=${VERSION}`,
   `./static/js/calc.js?v=${VERSION}`,
+  `./static/js/convert.js?v=${VERSION}`,
   `./static/js/manual.js?v=${VERSION}`,
   `./static/js/app.js?v=${VERSION}`,
   "./static/icons/icon.svg",
@@ -87,6 +88,7 @@ const REQUIRED = [
   "./index.html",
   "./offline.html",
   `./static/js/calc.js?v=${VERSION}`,
+  `./static/js/convert.js?v=${VERSION}`,
   `./static/js/manual.js?v=${VERSION}`,
   `./static/js/app.js?v=${VERSION}`,
   `./static/css/app.css?v=${VERSION}`,
