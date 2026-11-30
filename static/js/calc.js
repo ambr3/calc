@@ -40,6 +40,21 @@
     return s === "-0" ? "0" : s;
   }
 
+  /** Digits that parse back to the same number, so a later sum does not use a rounded stand-in. */
+  function exactLiteral(n) {
+    var pretty = format(n);
+    if (pretty !== "Error" && Number(pretty) === n) return pretty;
+    for (var d = 15; d <= 21; d++) {
+      var raw = n.toPrecision(d);
+      if (Number(raw) !== n) continue;
+      if (/[eE]/.test(raw)) {
+        return Number(raw).toExponential().replace(/\.?0+e/, "e").replace(/e\+/, "e");
+      }
+      return raw.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "").replace(/\.$/, "");
+    }
+    return String(n);
+  }
+
   function toRadians(value, angleMode) {
     if (angleMode === "rad") return value;
     if (angleMode === "grad") return (value * PI) / 200;
@@ -73,10 +88,23 @@
     if (!isFiniteNumber(n) || !isFiniteNumber(r)) return NaN;
     if (n < 0 || r < 0 || Math.floor(n) !== n || Math.floor(r) !== r || r > n) return NaN;
     r = Math.min(r, n - r);
+    if (r === 0) return 1;
     if (r > MAX_FACT) return Infinity;
     var out = 1;
-    for (var i = 1; i <= r; i++) out = (out * (n - r + i)) / i;
-    return Math.round(out);
+    for (var i = 1; i <= r; i++) {
+      var mul = n - r + i;
+      var div = i;
+      var g = gcd(mul, div);
+      mul /= g;
+      div /= g;
+      g = gcd(out, div);
+      out /= g;
+      div /= g;
+      if (div !== 1) return Infinity;
+      if (out > Number.MAX_SAFE_INTEGER / mul) return Infinity;
+      out *= mul;
+    }
+    return out;
   }
 
   function asinh(x) {
@@ -650,10 +678,18 @@
       else setExpr(s.expression + mem);
       return s;
     }
+    function bareExpr() {
+      return String(s.expression || "").replace(/=\s*$/, "");
+    }
+    /* Ans stays after AC and after ⌫ on a finished result. An empty screen uses it. */
+    function useAns() {
+      return isFiniteNumber(s.ans) && (s.justEvaluated || !bareExpr());
+    }
+
     if (k === "M+" || k === "M-") {
-      var base = s.justEvaluated && isFiniteNumber(s.ans)
+      var base = useAns()
         ? s.ans
-        : evaluate(s.expression || s.display, { angleMode: s.angleMode, ans: s.ans });
+        : evaluate(bareExpr() || s.display, { angleMode: s.angleMode, ans: s.ans });
       var val = typeof base === "number" ? base : (base.ok ? base.value : null);
       if (isFiniteNumber(val)) {
         s.memory = k === "M+" ? s.memory + val : s.memory - val;
@@ -698,22 +734,18 @@
     if (k === "x^y") insert = "^";
     if (k === "root") insert = "root(";
     if (k === "1/x") {
-      if (s.justEvaluated && isFiniteNumber(s.ans)) setExpr("(1/(" + format(s.ans) + "))");
-      else if (s.expression) setExpr("(1/(" + s.expression.replace(/=\s*$/, "") + "))");
+      if (useAns()) setExpr("(1/(" + exactLiteral(s.ans) + "))");
+      else if (bareExpr()) setExpr("(1/(" + bareExpr() + "))");
       else setExpr("(1/(");
       return s;
     }
     if (k === "±") {
-      if (!s.expression || s.justEvaluated) {
-        if (s.justEvaluated && isFiniteNumber(s.ans)) {
-          setExpr(format(-s.ans));
-        } else if (s.expression.charAt(0) === "-") {
-          setExpr(s.expression.slice(1));
-        } else {
-          setExpr("-" + (s.expression || "0"));
-        }
+      if (useAns()) {
+        setExpr(exactLiteral(-s.ans));
+      } else if (!bareExpr()) {
+        setExpr("-0");
       } else {
-        setExpr("-(" + s.expression.replace(/=\s*$/, "") + ")");
+        setExpr("-(" + bareExpr() + ")");
       }
       return s;
     }
@@ -722,7 +754,7 @@
     /* After =, an operator continues from Ans; a new digit starts fresh. */
     if (s.justEvaluated || s.error) {
       if (continues && isFiniteNumber(s.ans) && !s.error) {
-        setExpr(format(s.ans) + insert);
+        setExpr(exactLiteral(s.ans) + insert);
         return s;
       }
       s.expression = "";
@@ -739,6 +771,7 @@
     E: E,
     PHI: PHI,
     format: format,
+    exactLiteral: exactLiteral,
     evaluate: evaluate,
     factorial: factorial,
     permutations: permutations,

@@ -191,7 +191,7 @@
           id: "sign-toggle",
           keys: [{ label: "±", tone: "fn" }],
           title: "Plus / Minus (Negate)",
-          desc: "Flips the sign of your number or wraps the active expression in −(…). Right after =, it negates your last answer so you can keep working with it.",
+          desc: "Flips the sign of your number or wraps the active expression in −(…). Right after =, and after AC while Ans is kept, it negates that answer so you can keep working with it.",
           keywords: "negate negative sign plus minus flip",
           examples: [
             {
@@ -404,7 +404,7 @@
             { label: "MC", tone: "fn" }
           ],
           title: "Memory (M+, M−, MR, MC)",
-          desc: "After =, M+ and M− add or subtract that answer. Before =, they evaluate the expression on screen. Neither key changes what is showing. MR after = or Error replaces the display with Memory; while you are still typing, MR appends it. MC sets Memory to 0. The M chip shows whenever Memory is not zero.",
+          desc: "After =, M+ and M− add or subtract that answer. AC and ⌫ on a finished result leave the screen at 0, and M+ / M− still use Ans. While an expression is on screen, they evaluate that expression. Neither key changes what is showing. MR after = or Error replaces the display with Memory; while you are still typing, MR appends it. MC sets Memory to 0. The M chip shows whenever Memory is not zero.",
           keywords: "memory store recall add subtract clear m+ m- mr mc total",
           examples: [
             {
@@ -801,7 +801,7 @@
           id: "reciprocal",
           keys: [{ label: "1/x", tone: "fn" }],
           title: "Reciprocal (1/x)",
-          desc: "Wraps your current expression (or last answer right after =) in (1/(…)) to compute its multiplicative inverse. Press = to evaluate.",
+          desc: "Wraps your current expression in (1/(…)). Right after =, and after AC while Ans is kept, it inverts that answer. Press = to evaluate.",
           syntax: "(1/(x))",
           keywords: "reciprocal inverse 1/x divide one over",
           examples: [
@@ -1051,7 +1051,7 @@
             { label: "Calc", tone: "shift" }
           ],
           title: "Opening, Categories & Swap",
-          desc: "Tap Conv to open the converter right inside the calculator chassis. If the calculator already shows a number or answer, it loads automatically so you can convert it at once (typing any digit starts a fresh number). Pick any of the 11 categories — Length, Mass, Temperature, Volume, Area, Speed, Time, Pressure, Energy, Data (binary 1024), or Angle — choose From and To units, and tap ⇄ to swap direction. Tap Calc (or press Esc) to return to the calculator without changing its expression.",
+          desc: "Tap Conv to open the converter right inside the calculator chassis. If the calculator already shows a number or answer, it loads automatically. The first digit you type replaces that number, or a number saved from last time. Backspace still deletes one character. Pick any of the 11 categories — Length, Mass, Temperature, Volume, Area, Speed, Time, Pressure, Energy, Data (binary 1024), or Angle — choose From and To units, and tap ⇄ to swap direction. Tap Calc (or press Esc) to return to the calculator without changing its expression.",
           keywords: "convert unit converter length mass temperature volume area speed time pressure energy data angle swap",
           examples: [
             {

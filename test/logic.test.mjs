@@ -284,6 +284,55 @@ test("2nd layer remaps keys and DRG cycles three modes", () => {
   assert.equal(s.angleMode, "deg");
 });
 
+test("AC and backspace keep Ans for memory, sign, and reciprocal", () => {
+  let s = Calc.createSession();
+  s = Calc.applyKey(s, "5");
+  s = Calc.applyKey(s, "=");
+  s = Calc.applyKey(s, "AC");
+  s = Calc.applyKey(s, "M+");
+  s = Calc.applyKey(s, "MR");
+  assert.equal(s.memory, 5);
+  assert.equal(s.display, "5");
+
+  s = Calc.createSession();
+  s = Calc.applyKey(s, "5");
+  s = Calc.applyKey(s, "=");
+  s = Calc.applyKey(s, "C");
+  s = Calc.applyKey(s, "M-");
+  assert.equal(s.memory, -5);
+
+  s = Calc.createSession();
+  s = Calc.applyKey(s, "5");
+  s = Calc.applyKey(s, "=");
+  s = Calc.applyKey(s, "AC");
+  s = Calc.applyKey(s, "±");
+  s = Calc.applyKey(s, "=");
+  assert.equal(s.ans, -5);
+
+  s = Calc.createSession();
+  s = Calc.applyKey(s, "5");
+  s = Calc.applyKey(s, "=");
+  s = Calc.applyKey(s, "AC");
+  s = Calc.applyKey(s, "1/x");
+  s = Calc.applyKey(s, "=");
+  assert.equal(s.ans, 0.2);
+
+  s = Calc.createSession();
+  s = Calc.applyKey(s, "5");
+  s = Calc.applyKey(s, "=");
+  s = Calc.applyKey(s, "AC");
+  s = Calc.applyKey(s, "3");
+  s = Calc.applyKey(s, "M+");
+  assert.equal(s.memory, 3);
+});
+
+test("exact literals round-trip and large combinations are not rounded guesses", () => {
+  const drift = 0.1 + 0.2;
+  assert.equal(Number(Calc.exactLiteral(drift)), drift);
+  assert.equal(Calc.combinations(20, 10), 184756);
+  assert.equal(Calc.evaluate("ncr(60,30)").ok, false);
+});
+
 test("memory keys update memory", () => {
   let s = Calc.createSession();
   s = Calc.applyKey(s, "5");

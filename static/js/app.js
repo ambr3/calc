@@ -59,7 +59,6 @@
 
   function loadConvState() {
     var raw = window.Store && window.Store.getConvert ? window.Store.getConvert() : {};
-    var hasSaved = !!(raw && typeof raw === "object" && typeof raw.value === "string" && raw.value !== "");
     var norm = window.Convert
       ? window.Convert.normalizeState(raw, CONV_DEFAULTS)
       : { category: CONV_DEFAULTS.category, from: CONV_DEFAULTS.from, to: CONV_DEFAULTS.to, value: CONV_DEFAULTS.value };
@@ -68,7 +67,7 @@
       from: norm.from,
       to: norm.to,
       value: norm.value,
-      fresh: !hasSaved
+      fresh: true
     };
   }
 
@@ -281,7 +280,7 @@
       toast("Value out of range");
       return;
     }
-    session.expression = formatted;
+    session.expression = window.Calc.exactLiteral(r.value);
     session.display = formatted;
     session.ans = r.value;
     session.justEvaluated = false;
