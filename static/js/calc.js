@@ -679,7 +679,7 @@
       return s;
     }
 
-    var continues = /^(?:\+|\-|×|\*|÷|\/|%|\^|!|\)|,)$/.test(k);
+    var continues = /^(?:\+|\-|×|\*|÷|\/|%|\^|!|\))$/.test(k);
     var insert = k;
     /* Keep ×÷ on the LCD; tokenizer still accepts ASCII * /. */
     if (k === "π" || k === "pi") insert = "π";

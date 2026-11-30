@@ -51,7 +51,7 @@
   function readSettings() {
     try {
       var raw = localStorage.getItem(KEY_SETTINGS);
-      if (!raw) return null;
+      if (!raw || raw.length > 8192) return null;
       var parsed = JSON.parse(raw);
       return parsed && typeof parsed === "object" ? parsed : null;
     } catch (err) {

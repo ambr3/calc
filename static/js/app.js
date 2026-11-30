@@ -17,6 +17,7 @@
   var convMode = false;
   var convState = null;
   var calcDirtyForConv = false;
+  var convOpened = false;
 
   var CONV_DEFAULTS = {
     category: "length",
@@ -216,7 +217,9 @@
       session.second = false;
       saveSession();
     }
-    if (calcDirtyForConv) {
+    /* First open this visit also seeds, so a reloaded answer is not stuck
+       behind the saved converter value. Later opens seed only after Calc changes. */
+    if (calcDirtyForConv || !convOpened) {
       var seed = readCalcSeed();
       if (seed !== null) {
         convState.value = formatSeedForConv(seed);
@@ -225,6 +228,7 @@
       }
       calcDirtyForConv = false;
     }
+    convOpened = true;
     convMode = true;
     var pad = $("keypad");
     var pane = $("conv-pane");
@@ -740,6 +744,7 @@
         session = window.Calc.createSession();
         convState = loadConvState();
         calcDirtyForConv = false;
+        convOpened = false;
         if (convMode) paintConvControls();
         window.Theme.set("dark");
         syncThemeChrome();

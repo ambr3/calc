@@ -315,6 +315,17 @@ test("error flag survives session restore", () => {
   assert.equal(s.error, true);
 });
 
+test("comma after equals starts fresh instead of continuing Ans", () => {
+  let s = Calc.createSession();
+  s = Calc.applyKey(s, "4");
+  s = Calc.applyKey(s, "2");
+  s = Calc.applyKey(s, "=");
+  s = Calc.applyKey(s, "2nd");
+  s = Calc.applyKey(s, "(");
+  assert.equal(s.expression, ",");
+  assert.equal(s.justEvaluated, false);
+});
+
 test("2nd plus n! is nPr and nCr stays nCr", () => {
   let s = Calc.createSession();
   s = Calc.applyKey(s, "2nd");
