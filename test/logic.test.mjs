@@ -154,6 +154,17 @@ test("convert store works in memory fallback mode", () => {
   assert.deepEqual(Store.getConvert(), {});
 });
 
+test("calc mode preference defaults to simple and persists sci/convert", () => {
+  const { Store } = load("store.js", { localStorage: null });
+  assert.equal(Store.getCalcMode(), "simple");
+  assert.equal(Store.setCalcMode("sci"), "sci");
+  assert.equal(Store.getCalcMode(), "sci");
+  assert.equal(Store.setCalcMode("convert"), "convert");
+  assert.equal(Store.getCalcMode(), "convert");
+  assert.equal(Store.setCalcMode("nope"), "simple");
+  assert.equal(Store.getCalcMode(), "simple");
+});
+
 /* ------------------------------------------------------------------- calc */
 
 const { Calc } = load("calc.js");
@@ -375,10 +386,16 @@ test("comma after equals starts fresh instead of continuing Ans", () => {
   assert.equal(s.justEvaluated, false);
 });
 
-test("2nd plus n! is nPr and nCr stays nCr", () => {
+test("n! stays factorial on page 2; nPr is its own key; nCr ignores 2nd", () => {
   let s = Calc.createSession();
+  s = Calc.applyKey(s, "5");
   s = Calc.applyKey(s, "2nd");
   s = Calc.applyKey(s, "!");
+  assert.equal(s.expression, "5!");
+  assert.equal(s.second, false);
+  s = Calc.createSession();
+  s = Calc.applyKey(s, "2nd");
+  s = Calc.applyKey(s, "npr");
   assert.equal(s.expression, "npr(");
   s = Calc.createSession();
   s = Calc.applyKey(s, "2nd");

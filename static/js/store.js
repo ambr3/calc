@@ -137,6 +137,11 @@
     return "grid";
   }
 
+  function normalizeCalcMode(mode) {
+    if (mode === "simple" || mode === "sci" || mode === "convert") return mode;
+    return "simple";
+  }
+
   function getSettings() {
     var stored = readJSON(KEY_SETTINGS, {});
     if (!stored || typeof stored !== "object") stored = {};
@@ -145,7 +150,8 @@
         ? stored.theme
         : "dark",
       background: normalizeBackground(stored.background),
-      bgCustom: normalizeHex(stored.bgCustom) || "#5faff0"
+      bgCustom: normalizeHex(stored.bgCustom) || "#5faff0",
+      calcMode: normalizeCalcMode(stored.calcMode)
     };
   }
 
@@ -226,6 +232,16 @@
     return value;
   }
 
+  function getCalcMode() {
+    return getSettings().calcMode;
+  }
+
+  function setCalcMode(mode) {
+    var value = normalizeCalcMode(mode);
+    setSettings({ calcMode: value });
+    return value;
+  }
+
   /** Removes everything the app owns, and nothing else. */
   function clearAll() {
     removeRaw(KEY_DATA);
@@ -239,6 +255,8 @@
     setData: setData,
     getConvert: getConvert,
     setConvert: setConvert,
+    getCalcMode: getCalcMode,
+    setCalcMode: setCalcMode,
     getSettings: getSettings,
     setSettings: setSettings,
     getTheme: getTheme,

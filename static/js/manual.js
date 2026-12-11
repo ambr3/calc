@@ -27,16 +27,16 @@
       body: "Type entire formulas like 2+3×(4+5) and press =. Standard order of operations and implicit multiplication (2π, 3(4+5)) work automatically."
     },
     {
-      title: "2nd shift",
-      body: "Tap 2nd to flip dual-label keys to their alternate function (sin → asin, ( → comma). Resets automatically after one key."
+      title: "2nd page",
+      body: "Sci has two function pages. Page 1 is the everyday scientific set (like a school Casio). Tap 2nd for page 2 (inverses, roots, exponentials, and extras). It flips back after one key. Use hyp + sin/cos/tan for hyperbolics."
     },
     {
       title: "Percent of a value",
       body: "Built for real calculations: 200+10% = 220 (tax/tip), 200−10% = 180 (discount), 200×15% = 30, and 50÷200% = 25."
     },
     {
-      title: "Unit converter",
-      body: "Tap Conv (bottom-right) to convert across 11 categories right on the LCD, then tap →Calc to drop the converted result back into your calculation."
+      title: "Simple · Sci · Conv",
+      body: "Use the mode strip under the title: Simple for everyday arithmetic, Sci for the full scientific pad, and Conv for unit conversion. Your choice is saved on this device."
     },
     {
       title: "Private & offline",
@@ -46,31 +46,20 @@
 
   /* Compact reference table shown inside the 2nd Shift section. */
   var SECOND_REFERENCE = [
-    { primary: "sin", alt: "asin", note: "Inverse sine" },
-    { primary: "cos", alt: "acos", note: "Inverse cosine" },
-    { primary: "tan", alt: "atan", note: "Inverse tangent" },
-    { primary: "cot", alt: "sec", note: "Secant (1 ÷ cos)" },
-    { primary: "csc", alt: "atan2", note: "Two-arg arctan(y, x)" },
-    { primary: "ln", alt: "eˣ", note: "Natural exponential exp(x)" },
-    { primary: "sinh", alt: "asinh", note: "Inverse hyperbolic sine" },
-    { primary: "cosh", alt: "acosh", note: "Inverse hyperbolic cosine" },
-    { primary: "tanh", alt: "atanh", note: "Inverse hyperbolic tangent" },
-    { primary: "log", alt: "10ˣ", note: "Power of 10" },
-    { primary: "log₂", alt: "2ˣ", note: "Power of 2" },
-    { primary: "√", alt: "∛", note: "Cube root" },
-    { primary: "xʸ", alt: "ʸ√x", note: "n-th root: root(n, x)" },
-    { primary: "x²", alt: "x³", note: "Cube (^3)" },
+    { primary: "sin", alt: "asin", note: "Also a page-2 key" },
+    { primary: "cos", alt: "acos", note: "Also a page-2 key" },
+    { primary: "tan", alt: "atan", note: "Also a page-2 key" },
+    { primary: "ln", alt: "eˣ", note: "Also page-2 eˣ" },
+    { primary: "log", alt: "10ˣ", note: "Also page-2 10ˣ" },
+    { primary: "√", alt: "∛", note: "Also page-2 ∛" },
+    { primary: "xʸ", alt: "ʸ√x", note: "Also page-2 ʸ√x" },
+    { primary: "x²", alt: "x³", note: "x³ also has its own page-1 key" },
     { primary: "π", alt: "φ", note: "Golden ratio (1.618…)" },
     { primary: "e", alt: "rand", note: "Random number [0, 1)" },
-    { primary: "(", alt: ",", note: "Argument separator comma" },
-    { primary: ")", alt: "|x|", note: "Absolute value abs(x)" },
-    { primary: "n!", alt: "nPr", note: "Permutations npr(n, r)" },
-    { primary: "floor", alt: "round", note: "Nearest integer" },
-    { primary: "ceil", alt: "trunc", note: "Drop decimal part" },
-    { primary: "±", alt: "EE", note: "Scientific exponent" },
-    { primary: "%", alt: "frac", note: "Fractional part" },
-    { primary: "1/x", alt: "sign", note: "Sign (−1, 0, or 1)" },
-    { primary: "Ans", alt: "deg", note: "Radians → degrees" }
+    { primary: "(", alt: ",", note: "Comma also has its own page-1 key" },
+    { primary: "%", alt: "frac", note: "Also a page-2 key" },
+    { primary: "1/x", alt: "sign", note: "Also a page-2 key" },
+    { primary: "±", alt: "EE", note: "Also ×10ˣ / ENG on the pad" }
   ];
 
   var KEYBOARD_SHORTCUTS = [
@@ -303,47 +292,47 @@
     {
       id: "shift",
       cat: "shift",
-      title: "The 2nd Shift Layer & Comma Key",
-      intro: "Many keys hold two functions. Tap 2nd once to reveal every secondary label directly on the keypad at full font size.",
+      title: "The 2nd Page & Comma Key",
+      intro: "Sci has two function pages. Tap 2nd to flip to page 2 (inverses, roots, exponentials, and helpers). Page-2 keys insert exactly what they show, then 2nd turns off. A few page-1 keys still accept 2nd as a shift from the Manual Try buttons or an external keyboard sequence.",
       items: [
         {
           id: "second-key",
           keys: [{ label: "2nd", tone: "shift" }],
           title: "Using the 2nd Key",
-          desc: "Tap 2nd: the button turns orange, an orange 2nd badge appears on the LCD, and dual-function keys flip to their alternate names. The next key turns 2nd off. A key with an alternate inserts that function; a key without one (a digit, for example) is typed as itself. Tap 2nd again to cancel without typing. DRG does not cancel shift.",
-          keywords: "2nd shift second layer alternate inverse toggle",
+          desc: "Tap 2nd: the button turns orange, an orange 2nd badge appears on the LCD, and the function pad shows page 2. Tap any page-2 key to insert that function and clear 2nd. Tap 2nd again to return to page 1 without typing. DRG and hyp do not cancel 2nd by themselves.",
+          keywords: "2nd shift second layer page 2 alternate inverse toggle",
           examples: [
             {
-              input: "2nd  →  √  →  27  →  ) =",
+              input: "2nd  →  ∛  →  27  →  ) =",
               result: "3",
-              note: "2nd + √ inserts cbrt( (cube root)",
-              tryKeys: ["2nd", "sqrt", "2", "7", ")", "="]
+              note: "Page 2 ∛ inserts cbrt(",
+              tryKeys: ["2nd", "cbrt", "2", "7", ")", "="]
             },
             {
-              input: "2nd  →  sin  →  0.5  →  ) =",
+              input: "2nd  →  asin  →  0.5  →  ) =",
               result: "30",
-              note: "2nd + sin inserts asin( (DEG mode)",
+              note: "Page 2 asin (DEG mode)",
               angleMode: "deg",
-              tryKeys: ["2nd", "sin", "0", ".", "5", ")", "="]
+              tryKeys: ["2nd", "asin", "0", ".", "5", ")", "="]
             }
           ]
         },
         {
           id: "comma-key",
           keys: [
-            { label: "2nd", tone: "shift" },
-            { label: "(", tone: "fn" }
+            { label: ",", tone: "fn" },
+            { label: "2nd + (", tone: "shift" }
           ],
           title: "Comma ( , ) for Two-Input Functions",
-          desc: "Functions that take two inputs (atan2, root, logb, nCr, nPr, hypot, gcd, lcm, min, max) separate their arguments with a comma. Tap 2nd then ( to insert a comma, then finish with ).",
+          desc: "Functions that take two inputs (atan2, root, logb, nCr, nPr, hypot, gcd, lcm, min, max) separate their arguments with a comma. Page 1 has a dedicated comma key; 2nd then ( also inserts a comma from the Manual or keyboard.",
           syntax: "fn(a, b)",
           keywords: "comma separator argument two input parameter syntax",
           examples: [
             {
-              input: "hypot(  →  3  →  2nd (  →  4  →  ) =",
+              input: "hypot(  →  3  →  ,  →  4  →  ) =",
               result: "5",
-              note: "Inserts hypot(3,4) using 2nd + (",
-              tryKeys: ["hypot", "3", "2nd", "(", "4", ")", "="]
+              note: "Inserts hypot(3,4) with the comma key",
+              tryKeys: ["hypot", "3", ",", "4", ")", "="]
             }
           ]
         }
@@ -518,36 +507,35 @@
         {
           id: "trig-inv",
           keys: [
-            { label: "2nd", tone: "shift" },
-            { label: "sin", tone: "fn" },
-            { label: "cos", tone: "fn" },
-            { label: "tan", tone: "fn" }
+            { label: "asin", tone: "fn" },
+            { label: "acos", tone: "fn" },
+            { label: "atan", tone: "fn" }
           ],
           title: "Inverse Trig (asin, acos, atan)",
-          desc: "Returns the angle for a given ratio in the active angle mode. Domain: asin and acos require inputs between −1 and 1; atan accepts any real number.",
+          desc: "On Sci page 2. Returns the angle for a given ratio in the active angle mode. Domain: asin and acos require inputs between −1 and 1; atan accepts any real number.",
           syntax: "asin(x) · acos(x) · atan(x)",
           keywords: "asin acos atan arcsin arccos arctan inverse trig",
           examples: [
             {
               input: "asin(0.5) =",
               result: "30",
-              note: "2nd + sin (DEG mode)",
+              note: "Page 2 asin (DEG mode)",
               angleMode: "deg",
-              tryKeys: ["2nd", "sin", "0", ".", "5", ")", "="]
+              tryKeys: ["asin", "0", ".", "5", ")", "="]
             },
             {
               input: "acos(0.5) =",
               result: "60",
-              note: "2nd + cos (DEG mode)",
+              note: "Page 2 acos (DEG mode)",
               angleMode: "deg",
-              tryKeys: ["2nd", "cos", "0", ".", "5", ")", "="]
+              tryKeys: ["acos", "0", ".", "5", ")", "="]
             },
             {
               input: "atan(1) =",
               result: "45",
-              note: "2nd + tan (DEG mode)",
+              note: "Page 2 atan (DEG mode)",
               angleMode: "deg",
-              tryKeys: ["2nd", "tan", "1", ")", "="]
+              tryKeys: ["atan", "1", ")", "="]
             }
           ]
         },
@@ -556,11 +544,10 @@
           keys: [
             { label: "cot", tone: "fn" },
             { label: "csc", tone: "fn" },
-            { label: "2nd", tone: "shift" },
-            { label: "cot → sec", tone: "fn" }
+            { label: "sec", tone: "fn" }
           ],
           title: "Reciprocal Trig (cot, sec, csc)",
-          desc: "Cotangent (1 ÷ tan), secant (1 ÷ cos, via 2nd + cot), and cosecant (1 ÷ sin). Respects the active angle mode; undefined poles (like cot(0)) return Error.",
+          desc: "Cotangent (1 ÷ tan), secant (1 ÷ cos), and cosecant (1 ÷ sin). cot and csc are on Sci page 2; sec is available in expressions. Respects the active angle mode; undefined poles (like cot(0)) return Error.",
           syntax: "cot(x) · sec(x) · csc(x)",
           keywords: "cot sec csc cotangent secant cosecant reciprocal trig",
           examples: [
@@ -574,9 +561,9 @@
             {
               input: "sec(60) =",
               result: "2",
-              note: "2nd + cot (DEG mode)",
+              note: "DEG mode",
               angleMode: "deg",
-              tryKeys: ["2nd", "cot", "6", "0", ")", "="]
+              tryKeys: ["sec", "6", "0", ")", "="]
             },
             {
               input: "csc(30) =",
@@ -590,11 +577,11 @@
         {
           id: "atan2",
           keys: [
-            { label: "2nd", tone: "shift" },
-            { label: "csc → atan2", tone: "fn" }
+            { label: "atan2", tone: "fn" },
+            { label: ",", tone: "fn" }
           ],
           title: "Full-Quadrant Arctangent (atan2)",
-          desc: "Returns the angle from the positive x-axis to coordinates (x, y) across all four quadrants (−180° to +180° in DEG). Argument order is y first, then comma (2nd + ( ), then x.",
+          desc: "Returns the angle from the positive x-axis to coordinates (x, y) across all four quadrants (−180° to +180° in DEG). Argument order is y first, then comma, then x.",
           syntax: "atan2(y, x)",
           keywords: "atan2 quadrant polar vector angle coordinates",
           examples: [
@@ -603,14 +590,14 @@
               result: "45",
               note: "Quadrant I (DEG mode)",
               angleMode: "deg",
-              tryKeys: ["2nd", "csc", "1", "2nd", "(", "1", ")", "="]
+              tryKeys: ["atan2", "1", ",", "1", ")", "="]
             },
             {
               input: "atan2(1, −1) =",
               result: "135",
               note: "Quadrant II (DEG mode)",
               angleMode: "deg",
-              tryKeys: ["2nd", "csc", "1", "2nd", "(", "-", "1", ")", "="]
+              tryKeys: ["atan2", "1", ",", "-", "1", ")", "="]
             }
           ]
         },
@@ -620,37 +607,36 @@
             { label: "sinh", tone: "fn" },
             { label: "cosh", tone: "fn" },
             { label: "tanh", tone: "fn" },
-            { label: "2nd", tone: "shift" }
+            { label: "asinh", tone: "fn" }
           ],
           title: "Hyperbolic & Inverse Hyperbolic",
-          desc: "Computes sinh, cosh, and tanh; use 2nd on each key for asinh, acosh (x ≥ 1), and atanh (−1 < x < 1). Independent of DEG/RAD/GRAD.",
+          desc: "Tap hyp on page 1, then sin / cos / tan for sinh / cosh / tanh. hyp then asin / acos / atan (page 2) gives asinh / acosh / atanh. acosh needs x ≥ 1; atanh needs −1 < x < 1. Independent of DEG/RAD/GRAD.",
           syntax: "sinh(x) · cosh(x) · tanh(x) · asinh · acosh · atanh",
-          keywords: "sinh cosh tanh asinh acosh atanh hyperbolic",
+          keywords: "sinh cosh tanh asinh acosh atanh hyperbolic hyp",
           examples: [
             {
-              input: "cosh(0) =",
+              input: "hyp  →  cos  →  0  →  ) =",
               result: "1",
-              note: "cosh(0) is always 1",
-              tryKeys: ["cosh", "0", ")", "="]
+              note: "hyp + cos inserts cosh(0)",
+              tryKeys: ["hyp", "cos", "0", ")", "="]
             },
             {
-              input: "asinh(sinh(2)) =",
+              input: "hyp  →  asin  →  sinh(2)  →  ) =",
               result: "2",
-              note: "Inverse undoes sinh",
-              tryKeys: ["2nd", "sinh", "sinh", "2", ")", ")", "="]
+              note: "hyp + asin undoes sinh",
+              tryKeys: ["hyp", "asin", "sinh", "2", ")", ")", "="]
             }
           ]
         },
         {
           id: "angle-convert",
           keys: [
-            { label: "2nd", tone: "shift" },
-            { label: "Ans → deg", tone: "fn" },
+            { label: "deg", tone: "fn" },
             { label: "rad", tone: "fn" },
             { label: "→grad", tone: "fn" }
           ],
           title: "Angle Converters (deg, rad, →grad)",
-          desc: "Direct unit conversion functions: rad(x) converts degrees → radians; deg(x) (2nd + Ans) converts radians → degrees; grad(x) (→grad) converts radians → gradians. Tip: to convert degrees to gradians, nest grad(rad(x)).",
+          desc: "Direct unit conversion functions: rad(x) converts degrees → radians; deg(x) on page 1 converts radians → degrees; grad(x) (→grad on page 2) converts radians → gradians. Tip: to convert degrees to gradians, nest grad(rad(x)).",
           syntax: "rad(deg) · deg(rad) · grad(rad)",
           keywords: "convert deg rad grad radians degrees gradians unit conversion",
           examples: [
@@ -663,8 +649,8 @@
             {
               input: "deg(π) =",
               result: "180",
-              note: "2nd + Ans: π radians in degrees",
-              tryKeys: ["2nd", "ans", "π", ")", "="]
+              note: "π radians in degrees",
+              tryKeys: ["deg", "π", ")", "="]
             },
             {
               input: "grad(π) =",
@@ -692,11 +678,11 @@
           id: "squares-powers",
           keys: [
             { label: "x²", tone: "fn" },
-            { label: "2nd → x³", tone: "shift" },
+            { label: "x³", tone: "fn" },
             { label: "xʸ", tone: "fn" }
           ],
           title: "Squares, Cubes & Powers (x², x³, xʸ)",
-          desc: "x² appends ^2 and 2nd + x² appends ^3. xʸ raises any base to any exponent (^). Stacked powers evaluate right-to-left (2^3^2 = 2^9 = 512).",
+          desc: "x² appends ^2 and x³ appends ^3 (both on page 1). xʸ raises any base to any exponent (^). Stacked powers evaluate right-to-left (2^3^2 = 2^9 = 512).",
           syntax: "x^2 · x^3 · x^y",
           keywords: "square cube power exponent caret raise x2 x3 xy",
           examples: [
@@ -709,8 +695,8 @@
             {
               input: "4³ =",
               result: "64",
-              note: "Press 4, 2nd, x², =",
-              tryKeys: ["4", "2nd", "x²", "="]
+              note: "Press 4, x³, =",
+              tryKeys: ["4", "x³", "="]
             },
             {
               input: "2^10 =",
@@ -730,11 +716,11 @@
           id: "roots",
           keys: [
             { label: "√", tone: "fn" },
-            { label: "2nd → ∛", tone: "shift" },
-            { label: "2nd + xʸ → ʸ√x", tone: "fn" }
+            { label: "∛", tone: "fn" },
+            { label: "ʸ√x", tone: "fn" }
           ],
           title: "Square Root, Cube Root & n-th Root",
-          desc: "√ computes square root (x ≥ 0). 2nd + √ computes cube root (works on negative numbers too). 2nd + xʸ inserts root(n, x) for any n-th root — enter the root degree n first, comma (2nd + ( ), then x.",
+          desc: "√ on page 1 computes square root (x ≥ 0). Page 2 ∛ is cube root (works on negatives). Page 2 ʸ√x inserts root(n, x) — enter the root degree n first, comma, then x.",
           syntax: "sqrt(x) · cbrt(x) · root(n, x)",
           keywords: "sqrt cbrt root radical square cube nth root",
           examples: [
@@ -747,14 +733,14 @@
             {
               input: "cbrt(−8) =",
               result: "-2",
-              note: "2nd + √ handles negative cube roots",
-              tryKeys: ["2nd", "sqrt", "-", "8", ")", "="]
+              note: "Page 2 ∛ handles negative cube roots",
+              tryKeys: ["cbrt", "-", "8", ")", "="]
             },
             {
               input: "root(4, 81) =",
               result: "3",
               note: "4th root of 81 (degree 4 first)",
-              tryKeys: ["2nd", "x^y", "4", "2nd", "(", "8", "1", ")", "="]
+              tryKeys: ["root", "4", ",", "8", "1", ")", "="]
             }
           ]
         },
@@ -766,9 +752,9 @@
             { label: "log₂", tone: "fn" },
             { label: "logᵇ", tone: "fn" }
           ],
-          title: "Logarithms & Exponentials (ln/eˣ, log/10ˣ, log₂/2ˣ, logᵇ)",
-          desc: "ln is natural log (base e), log is base-10, log₂ is base-2, and logᵇ computes any base with logb(base, x) (base first!). Tap 2nd on ln, log, or log₂ for their inverses: eˣ, 10ˣ, and 2ˣ.",
-          syntax: "ln(x) · log(x) · log2(x) · logb(base, x)",
+          title: "Logarithms & Exponentials (ln/eˣ, log/10ˣ, log₂, logᵇ)",
+          desc: "ln is natural log (base e), log is base-10, log₂ is base-2 (page 2), and logᵇ computes any base with logb(base, x) (base first!). Page 2 eˣ and 10ˣ are the inverses of ln and log. 2ˣ is available as exp2(x) from Manual Try.",
+          syntax: "ln(x) · log(x) · log2(x) · logb(base, x) · exp(x) · exp10(x)",
           keywords: "log ln log2 log10 logb logarithm exp exp10 exp2 antilog exponential",
           examples: [
             {
@@ -787,13 +773,13 @@
               input: "logb(3, 81) =",
               result: "4",
               note: "Custom base 3: 3⁴ = 81",
-              tryKeys: ["logb", "3", "2nd", "(", "8", "1", ")", "="]
+              tryKeys: ["logb", "3", ",", "8", "1", ")", "="]
             },
             {
-              input: "exp2(8) =",
-              result: "256",
-              note: "2nd + log₂ computes 2⁸",
-              tryKeys: ["2nd", "log2", "8", ")", "="]
+              input: "exp10(3) =",
+              result: "1000",
+              note: "Page 2 10ˣ",
+              tryKeys: ["exp10", "3", ")", "="]
             }
           ]
         },
@@ -891,10 +877,10 @@
           keys: [
             { label: "n!", tone: "fn" },
             { label: "nCr", tone: "fn" },
-            { label: "2nd → nPr", tone: "shift" }
+            { label: "nPr", tone: "fn" }
           ],
           title: "Factorial (n!), Combinations (nCr) & Permutations (nPr)",
-          desc: "n! is the factorial of a whole number from 0 to 170 (0! is 1). A fraction, a negative, or anything above 170 shows Error. nCr counts unordered choices of r items from n. nPr (2nd + n!) counts ordered arrangements.",
+          desc: "n! is the factorial of a whole number from 0 to 170 (0! is 1). A fraction, a negative, or anything above 170 shows Error. nCr counts unordered choices of r items from n. nPr (Sci page 2) counts ordered arrangements.",
           syntax: "n! · ncr(n, r) · npr(n, r)",
           keywords: "factorial n! ncr npr combinations permutations probability counting",
           examples: [
@@ -908,13 +894,13 @@
               input: "ncr(5, 2) =",
               result: "10",
               note: "Ways to pick 2 items from 5 (order ignored)",
-              tryKeys: ["ncr", "5", "2nd", "(", "2", ")", "="]
+              tryKeys: ["ncr", "5", ",", "2", ")", "="]
             },
             {
               input: "npr(5, 2) =",
               result: "20",
-              note: "Ordered arrangements of 2 from 5 (2nd + n!)",
-              tryKeys: ["2nd", "!", "5", "2nd", "(", "2", ")", "="]
+              note: "Ordered arrangements of 2 from 5",
+              tryKeys: ["npr", "5", ",", "2", ")", "="]
             }
           ]
         },
@@ -923,12 +909,12 @@
           keys: [
             { label: "floor", tone: "fn" },
             { label: "ceil", tone: "fn" },
-            { label: "2nd → round", tone: "shift" },
-            { label: "2nd → trunc", tone: "shift" },
-            { label: "2nd → frac", tone: "shift" }
+            { label: "round", tone: "fn" },
+            { label: "trunc", tone: "fn" },
+            { label: "frac", tone: "fn" }
           ],
           title: "Rounding & Decimal Parts (floor, ceil, round, trunc, frac)",
-          desc: "floor rounds down (−∞); ceil rounds up (+∞); round (2nd + floor) rounds to nearest integer; trunc (2nd + ceil) chops off decimals toward zero; frac (2nd + %) returns only the decimal part (x − trunc(x)).",
+          desc: "floor rounds down (−∞); ceil rounds up (+∞); round rounds to nearest integer; trunc chops off decimals toward zero; frac returns only the decimal part (x − trunc(x)). floor, ceil, and frac are on Sci page 2; round and trunc are available from Manual Try.",
           syntax: "floor(x) · ceil(x) · round(x) · trunc(x) · frac(x)",
           keywords: "floor ceil round trunc truncate frac fractional integer decimal",
           examples: [
@@ -947,45 +933,45 @@
             {
               input: "round(3.6) =",
               result: "4",
-              note: "2nd + floor: nearest integer",
-              tryKeys: ["2nd", "floor", "3", ".", "6", ")", "="]
+              note: "Nearest integer",
+              tryKeys: ["round", "3", ".", "6", ")", "="]
             },
             {
               input: "trunc(−2.9) =",
               result: "-2",
-              note: "2nd + ceil: drops decimal toward zero",
-              tryKeys: ["2nd", "ceil", "-", "2", ".", "9", ")", "="]
+              note: "Drops decimal toward zero",
+              tryKeys: ["trunc", "-", "2", ".", "9", ")", "="]
             },
             {
               input: "frac(7.45) =",
               result: "0.45",
-              note: "2nd + %: keeps only the decimal part",
-              tryKeys: ["2nd", "%", "7", ".", "4", "5", ")", "="]
+              note: "Page 2 frac: keeps only the decimal part",
+              tryKeys: ["frac", "7", ".", "4", "5", ")", "="]
             }
           ]
         },
         {
           id: "abs-sign",
           keys: [
-            { label: "2nd + ) → |x|", tone: "shift" },
-            { label: "2nd + 1/x → sign", tone: "shift" }
+            { label: "|x|", tone: "fn" },
+            { label: "sign", tone: "fn" }
           ],
           title: "Absolute Value (|x|) & Sign (sign)",
-          desc: "abs(x) (2nd + )) returns magnitude without a minus sign. sign(x) (2nd + 1/x) returns 1 for positive numbers, −1 for negative numbers, and 0 for zero.",
+          desc: "|x| (abs) and sign are on Sci page 2. abs returns magnitude without a minus sign. sign(x) returns 1 for positive numbers, −1 for negative numbers, and 0 for zero.",
           syntax: "abs(x) · sign(x)",
           keywords: "abs absolute magnitude sign positive negative",
           examples: [
             {
               input: "abs(−42) =",
               result: "42",
-              note: "2nd + )",
-              tryKeys: ["2nd", ")", "-", "4", "2", ")", "="]
+              note: "Sci page 2 |x|",
+              tryKeys: ["abs", "-", "4", "2", ")", "="]
             },
             {
               input: "sign(−9) =",
               result: "-1",
-              note: "2nd + 1/x",
-              tryKeys: ["2nd", "1/x", "-", "9", ")", "="]
+              note: "Sci page 2 sign",
+              tryKeys: ["sign", "-", "9", ")", "="]
             }
           ]
         },
@@ -999,7 +985,7 @@
             { label: "max", tone: "fn" }
           ],
           title: "Geometry & Integer Helpers (hypot, gcd, lcm, min, max)",
-          desc: "Five two-argument tools. Separate the inputs with a comma (2nd then (). hypot(a, b) is the right-triangle hypotenuse √(a²+b²). gcd and lcm round each value to the nearest integer first, then find the greatest common divisor or least common multiple. min and max pick the smaller or larger value.",
+          desc: "Five two-argument tools on Sci page 2. Separate the inputs with the comma key. hypot(a, b) is the right-triangle hypotenuse √(a²+b²). gcd and lcm round each value to the nearest integer first, then find the greatest common divisor or least common multiple. min and max pick the smaller or larger value.",
           syntax: "hypot(a,b) · gcd(a,b) · lcm(a,b) · min(a,b) · max(a,b)",
           keywords: "hypot hypotenuse pythagoras gcd lcm divisor multiple min max",
           examples: [
@@ -1007,31 +993,31 @@
               input: "hypot(3, 4) =",
               result: "5",
               note: "3-4-5 right triangle",
-              tryKeys: ["hypot", "3", "2nd", "(", "4", ")", "="]
+              tryKeys: ["hypot", "3", ",", "4", ")", "="]
             },
             {
               input: "gcd(48, 18) =",
               result: "6",
               note: "Greatest common divisor",
-              tryKeys: ["gcd", "4", "8", "2nd", "(", "1", "8", ")", "="]
+              tryKeys: ["gcd", "4", "8", ",", "1", "8", ")", "="]
             },
             {
               input: "lcm(12, 18) =",
               result: "36",
               note: "Least common multiple",
-              tryKeys: ["lcm", "1", "2", "2nd", "(", "1", "8", ")", "="]
+              tryKeys: ["lcm", "1", "2", ",", "1", "8", ")", "="]
             },
             {
               input: "min(12, 7) =",
               result: "7",
               note: "Smaller of two values",
-              tryKeys: ["min", "1", "2", "2nd", "(", "7", ")", "="]
+              tryKeys: ["min", "1", "2", ",", "7", ")", "="]
             },
             {
               input: "max(12, 7) =",
               result: "12",
               note: "Larger of two values",
-              tryKeys: ["max", "1", "2", "2nd", "(", "7", ")", "="]
+              tryKeys: ["max", "1", "2", ",", "7", ")", "="]
             }
           ]
         }
@@ -1041,17 +1027,17 @@
       id: "convert",
       cat: "convert",
       title: "Built-in Unit Converter (Conv)",
-      intro: "Tap Conv at the bottom-right of the keypad to switch the calculator into a full offline unit converter across 11 categories (78 units). Your last category and units stay saved on this device.",
+      intro: "Tap Conv on the mode strip to switch into a full offline unit converter across 11 categories (78 units). Your last category and units stay saved on this device.",
       items: [
         {
           id: "conv-open-categories",
           keys: [
             { label: "Conv", tone: "shift" },
             { label: "⇄", tone: "op" },
-            { label: "Calc", tone: "shift" }
+            { label: "Simple / Sci", tone: "fn" }
           ],
           title: "Opening, Categories & Swap",
-          desc: "Tap Conv to open the converter right inside the calculator chassis. If the calculator already shows a number or answer, it loads automatically. The first digit you type replaces that number, or a number saved from last time. Backspace still deletes one character. Pick any of the 11 categories — Length, Mass, Temperature, Volume, Area, Speed, Time, Pressure, Energy, Data (binary 1024), or Angle — choose From and To units, and tap ⇄ to swap direction. Tap Calc (or press Esc) to return to the calculator without changing its expression.",
+          desc: "Tap Conv on the mode strip to open the converter. If the calculator already shows a number or answer, it loads automatically. The first digit you type replaces that number, or a number saved from last time. Backspace still deletes one character. Pick any of the 11 categories — Length, Mass, Temperature, Volume, Area, Speed, Time, Pressure, Energy, Data (binary 1024), or Angle — choose From and To units, and tap ⇄ to swap direction. Tap Simple or Sci (or Esc) to return without changing the calculator expression.",
           keywords: "convert unit converter length mass temperature volume area speed time pressure energy data angle swap",
           examples: [
             {

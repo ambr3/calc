@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Seclusa Calc">
-  <meta name="version" content="0.1.42">
+  <meta name="version" content="0.1.43">
 
   <!--
     Permissions-Policy in a <meta> tag is inert. Browsers only honour it as a
@@ -29,9 +29,9 @@
 
   <title>Seclusa Calc</title>
 
-  <script src="static/js/theme-boot.js?v=0.1.42"></script>
-  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.42">
-  <link rel="stylesheet" href="static/css/app.css?v=0.1.42">
+  <script src="static/js/theme-boot.js?v=0.1.43"></script>
+  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.43">
+  <link rel="stylesheet" href="static/css/app.css?v=0.1.43">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="static/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="static/icons/icon-192.png">
@@ -50,6 +50,12 @@
       </div>
     </header>
 
+    <div class="mode-strip" id="mode-strip" role="tablist" aria-label="Calculator mode">
+      <button type="button" class="mode-chip" data-mode="simple" role="tab" aria-selected="true" title="Everyday arithmetic">Simple</button>
+      <button type="button" class="mode-chip" data-mode="sci" role="tab" aria-selected="false" title="Scientific calculator">Sci</button>
+      <button type="button" class="mode-chip" data-mode="convert" role="tab" aria-selected="false" title="Unit converter">Conv</button>
+    </div>
+
     <div class="readout" aria-live="polite">
       <div class="readout-glass">
         <div class="readout-meta">
@@ -65,81 +71,101 @@
     </div>
 
     <div class="keypad" id="keypad" role="group" aria-label="Calculator keys">
-      <!-- row: shift + memory + angle -->
-      <button type="button" class="key key-shift" data-key="2nd" aria-pressed="false">2nd</button>
-      <button type="button" class="key key-fn" data-key="DRG"><span class="k-main">DRG</span></button>
-      <button type="button" class="key key-fn" data-key="MC">MC</button>
-      <button type="button" class="key key-fn" data-key="MR">MR</button>
-      <button type="button" class="key key-fn" data-key="M-">M−</button>
-      <button type="button" class="key key-fn" data-key="M+">M+</button>
+      <div class="pad-mem">
+        <button type="button" class="key key-shift" data-key="2nd" data-layer="sci" aria-pressed="false" title="More functions (page 2)">2nd</button>
+        <button type="button" class="key key-fn" data-key="DRG" data-layer="sci">DRG</button>
+        <button type="button" class="key key-fn" data-key="MC" data-simple="mc">MC</button>
+        <button type="button" class="key key-fn" data-key="MR" data-simple="mr">MR</button>
+        <button type="button" class="key key-fn" data-key="M-" data-simple="mm">M−</button>
+        <button type="button" class="key key-fn" data-key="M+" data-simple="mp">M+</button>
+      </div>
 
-      <!-- trig / inverse -->
-      <button type="button" class="key key-fn" data-key="sin"><span class="k-main">sin</span><span class="k-alt">asin</span></button>
-      <button type="button" class="key key-fn" data-key="cos"><span class="k-main">cos</span><span class="k-alt">acos</span></button>
-      <button type="button" class="key key-fn" data-key="tan"><span class="k-main">tan</span><span class="k-alt">atan</span></button>
-      <button type="button" class="key key-fn" data-key="cot"><span class="k-main">cot</span><span class="k-alt">sec</span></button>
-      <button type="button" class="key key-fn" data-key="csc"><span class="k-main">csc</span><span class="k-alt">atan2</span></button>
-      <button type="button" class="key key-fn" data-key="ln"><span class="k-main">ln</span><span class="k-alt">eˣ</span></button>
+      <div class="pad-funcs" aria-label="Scientific functions">
+        <!-- Page 1: Casio fx layout -->
+        <button type="button" class="key key-fn" data-key="1/x" data-layer="sci" data-sci-page="1" data-slot="f1">x⁻¹</button>
+        <button type="button" class="key key-fn" data-key="logb" data-layer="sci" data-sci-page="1" data-slot="f2">logᵇ</button>
+        <button type="button" class="key key-fn" data-key="ncr" data-layer="sci" data-sci-page="1" data-slot="f3">nCr</button>
+        <button type="button" class="key key-fn" data-key="π" data-layer="sci" data-sci-page="1" data-slot="f4">π</button>
+        <button type="button" class="key key-fn" data-key="x³" data-layer="sci" data-sci-page="1" data-slot="f5">x³</button>
+        <button type="button" class="key key-fn" data-key="e" data-layer="sci" data-sci-page="1" data-slot="f6">e</button>
 
-      <!-- hyperbolic / logs / roots -->
-      <button type="button" class="key key-fn" data-key="sinh"><span class="k-main">sinh</span><span class="k-alt">asinh</span></button>
-      <button type="button" class="key key-fn" data-key="cosh"><span class="k-main">cosh</span><span class="k-alt">acosh</span></button>
-      <button type="button" class="key key-fn" data-key="tanh"><span class="k-main">tanh</span><span class="k-alt">atanh</span></button>
-      <button type="button" class="key key-fn" data-key="log"><span class="k-main">log</span><span class="k-alt">10ˣ</span></button>
-      <button type="button" class="key key-fn" data-key="log2"><span class="k-main">log₂</span><span class="k-alt">2ˣ</span></button>
-      <button type="button" class="key key-fn" data-key="sqrt"><span class="k-main">√</span><span class="k-alt">∛</span></button>
+        <button type="button" class="key key-op" data-key="%" data-simple="pct" data-sci-page="1" data-slot="f7">%</button>
+        <button type="button" class="key key-fn" data-key="sqrt" data-layer="sci" data-sci-page="1" data-slot="f8">√</button>
+        <button type="button" class="key key-fn" data-key="x²" data-layer="sci" data-sci-page="1" data-slot="f9">x²</button>
+        <button type="button" class="key key-fn" data-key="x^y" data-layer="sci" data-sci-page="1" data-slot="f10">xʸ</button>
+        <button type="button" class="key key-fn" data-key="log" data-layer="sci" data-sci-page="1" data-slot="f11">log</button>
+        <button type="button" class="key key-fn" data-key="ln" data-layer="sci" data-sci-page="1" data-slot="f12">ln</button>
 
-      <!-- powers / constants / grouping -->
-      <button type="button" class="key key-fn" data-key="x^y"><span class="k-main">xʸ</span><span class="k-alt">ʸ√x</span></button>
-      <button type="button" class="key key-fn" data-key="x²"><span class="k-main">x²</span><span class="k-alt">x³</span></button>
-      <button type="button" class="key key-fn" data-key="π"><span class="k-main">π</span><span class="k-alt">φ</span></button>
-      <button type="button" class="key key-fn" data-key="e"><span class="k-main">e</span><span class="k-alt">rand</span></button>
-      <button type="button" class="key key-fn" data-key="("><span class="k-main">(</span><span class="k-alt">,</span></button>
-      <button type="button" class="key key-fn" data-key=")"><span class="k-main">)</span><span class="k-alt">|x|</span></button>
+        <button type="button" class="key key-fn" data-key="±" data-simple="pm" data-sci-page="1" data-slot="f13">(-)</button>
+        <button type="button" class="key key-fn" data-key="deg" data-layer="sci" data-sci-page="1" data-slot="f14">deg</button>
+        <button type="button" class="key key-fn key-hyp" data-key="hyp" data-layer="sci" data-sci-page="1" data-slot="f15" aria-pressed="false">hyp</button>
+        <button type="button" class="key key-fn" data-key="sin" data-layer="sci" data-sci-page="1" data-slot="f16">sin</button>
+        <button type="button" class="key key-fn" data-key="cos" data-layer="sci" data-sci-page="1" data-slot="f17">cos</button>
+        <button type="button" class="key key-fn" data-key="tan" data-layer="sci" data-sci-page="1" data-slot="f18">tan</button>
 
-      <!-- combinatorics / clear -->
-      <button type="button" class="key key-fn" data-key="!"><span class="k-main">n!</span><span class="k-alt">nPr</span></button>
-      <button type="button" class="key key-fn" data-key="ncr">nCr</button>
-      <button type="button" class="key key-fn" data-key="floor"><span class="k-main">floor</span><span class="k-alt">round</span></button>
-      <button type="button" class="key key-fn" data-key="ceil"><span class="k-main">ceil</span><span class="k-alt">trunc</span></button>
-      <button type="button" class="key key-warn" data-key="AC">AC</button>
-      <button type="button" class="key key-warn" data-key="C">⌫</button>
+        <button type="button" class="key key-fn" data-key="MR" data-layer="sci" data-sci-page="1" data-slot="f19">RCL</button>
+        <button type="button" class="key key-fn" data-key="EE" data-layer="sci" data-sci-page="1" data-slot="f20">ENG</button>
+        <button type="button" class="key key-fn" data-key="(" data-layer="sci" data-sci-page="1" data-slot="f21">(</button>
+        <button type="button" class="key key-fn" data-key=")" data-layer="sci" data-sci-page="1" data-slot="f22">)</button>
+        <button type="button" class="key key-fn" data-key="," data-layer="sci" data-sci-page="1" data-slot="f23">,</button>
+        <button type="button" class="key key-fn" data-key="M+" data-layer="sci" data-sci-page="1" data-slot="f24">M+</button>
 
-      <!-- ops + extras -->
-      <button type="button" class="key key-fn" data-key="±"><span class="k-main">±</span><span class="k-alt">EE</span></button>
-      <button type="button" class="key key-op" data-key="%"><span class="k-main">%</span><span class="k-alt">frac</span></button>
-      <button type="button" class="key key-fn" data-key="1/x"><span class="k-main">1/x</span><span class="k-alt">sign</span></button>
-      <button type="button" class="key key-op" data-key="÷">÷</button>
-      <button type="button" class="key key-fn" data-key="logb">logᵇ</button>
-      <button type="button" class="key key-fn" data-key="hypot">hypot</button>
+        <!-- Page 2: remaining functions -->
+        <button type="button" class="key key-fn" data-key="!" data-layer="sci" data-sci-page="2" data-slot="f1">n!</button>
+        <button type="button" class="key key-fn" data-key="floor" data-layer="sci" data-sci-page="2" data-slot="f2">floor</button>
+        <button type="button" class="key key-fn" data-key="ceil" data-layer="sci" data-sci-page="2" data-slot="f3">ceil</button>
+        <button type="button" class="key key-fn" data-key="log2" data-layer="sci" data-sci-page="2" data-slot="f4">log₂</button>
+        <button type="button" class="key key-fn" data-key="cot" data-layer="sci" data-sci-page="2" data-slot="f5">cot</button>
+        <button type="button" class="key key-fn" data-key="csc" data-layer="sci" data-sci-page="2" data-slot="f6">csc</button>
 
-      <button type="button" class="key" data-key="7">7</button>
-      <button type="button" class="key" data-key="8">8</button>
-      <button type="button" class="key" data-key="9">9</button>
-      <button type="button" class="key key-op" data-key="×">×</button>
-      <button type="button" class="key key-fn" data-key="gcd">gcd</button>
-      <button type="button" class="key key-fn" data-key="lcm">lcm</button>
+        <button type="button" class="key key-fn" data-key="npr" data-layer="sci" data-sci-page="2" data-slot="f7">nPr</button>
+        <button type="button" class="key key-fn" data-key="hypot" data-layer="sci" data-sci-page="2" data-slot="f8">hypot</button>
+        <button type="button" class="key key-fn" data-key="gcd" data-layer="sci" data-sci-page="2" data-slot="f9">gcd</button>
+        <button type="button" class="key key-fn" data-key="lcm" data-layer="sci" data-sci-page="2" data-slot="f10">lcm</button>
+        <button type="button" class="key key-fn" data-key="min" data-layer="sci" data-sci-page="2" data-slot="f11">min</button>
+        <button type="button" class="key key-fn" data-key="max" data-layer="sci" data-sci-page="2" data-slot="f12">max</button>
 
-      <button type="button" class="key" data-key="4">4</button>
-      <button type="button" class="key" data-key="5">5</button>
-      <button type="button" class="key" data-key="6">6</button>
-      <button type="button" class="key key-op" data-key="-">−</button>
-      <button type="button" class="key key-fn" data-key="min">min</button>
-      <button type="button" class="key key-fn" data-key="max">max</button>
+        <button type="button" class="key key-fn" data-key="asin" data-layer="sci" data-sci-page="2" data-slot="f13">asin</button>
+        <button type="button" class="key key-fn" data-key="acos" data-layer="sci" data-sci-page="2" data-slot="f14">acos</button>
+        <button type="button" class="key key-fn" data-key="atan" data-layer="sci" data-sci-page="2" data-slot="f15">atan</button>
+        <button type="button" class="key key-fn" data-key="rad" data-layer="sci" data-sci-page="2" data-slot="f16">rad</button>
+        <button type="button" class="key key-fn key-stack" data-key="grad" data-layer="sci" data-sci-page="2" data-slot="f17"><span class="k-arrow" aria-hidden="true">→</span><span class="k-main">grad</span></button>
+        <button type="button" class="key key-fn" data-key="abs" data-layer="sci" data-sci-page="2" data-slot="f18">|x|</button>
 
-      <button type="button" class="key" data-key="1">1</button>
-      <button type="button" class="key" data-key="2">2</button>
-      <button type="button" class="key" data-key="3">3</button>
-      <button type="button" class="key key-op" data-key="+">+</button>
-      <button type="button" class="key key-fn" data-key="ans"><span class="k-main">Ans</span><span class="k-alt">deg</span></button>
-      <button type="button" class="key key-eq" data-key="=">=</button>
+        <button type="button" class="key key-fn" data-key="cbrt" data-layer="sci" data-sci-page="2" data-slot="f19">∛</button>
+        <button type="button" class="key key-fn" data-key="exp" data-layer="sci" data-sci-page="2" data-slot="f20">eˣ</button>
+        <button type="button" class="key key-fn" data-key="exp10" data-layer="sci" data-sci-page="2" data-slot="f21">10ˣ</button>
+        <button type="button" class="key key-fn" data-key="root" data-layer="sci" data-sci-page="2" data-slot="f22">ʸ√x</button>
+        <button type="button" class="key key-fn" data-key="frac" data-layer="sci" data-sci-page="2" data-slot="f23">frac</button>
+        <button type="button" class="key key-fn" data-key="sign" data-layer="sci" data-sci-page="2" data-slot="f24">sign</button>
+      </div>
 
-      <button type="button" class="key key-zero" data-key="0">0</button>
-      <button type="button" class="key" data-key=".">.</button>
-      <button type="button" class="key key-fn" data-key="EE">EE</button>
-      <button type="button" class="key key-fn" data-key="rad">rad</button>
-      <button type="button" class="key key-fn key-stack" data-key="grad"><span class="k-arrow" aria-hidden="true">→</span><span class="k-main">grad</span></button>
-      <button type="button" class="key key-conv" id="btn-conv" data-key="CONV" aria-pressed="false" title="Unit converter">Conv</button>
+      <!-- Casio 5-column number pad -->
+      <div class="pad-nums">
+        <button type="button" class="key" data-key="7" data-simple="n7">7</button>
+        <button type="button" class="key" data-key="8" data-simple="n8">8</button>
+        <button type="button" class="key" data-key="9" data-simple="n9">9</button>
+        <button type="button" class="key key-warn" data-key="C" data-simple="bs">DEL</button>
+        <button type="button" class="key key-warn" data-key="AC" data-simple="ac">AC</button>
+
+        <button type="button" class="key" data-key="4" data-simple="n4">4</button>
+        <button type="button" class="key" data-key="5" data-simple="n5">5</button>
+        <button type="button" class="key" data-key="6" data-simple="n6">6</button>
+        <button type="button" class="key key-op" data-key="×" data-simple="mul">×</button>
+        <button type="button" class="key key-op" data-key="÷" data-simple="div">÷</button>
+
+        <button type="button" class="key" data-key="1" data-simple="n1">1</button>
+        <button type="button" class="key" data-key="2" data-simple="n2">2</button>
+        <button type="button" class="key" data-key="3" data-simple="n3">3</button>
+        <button type="button" class="key key-op" data-key="+" data-simple="add">+</button>
+        <button type="button" class="key key-op" data-key="-" data-simple="sub">−</button>
+
+        <button type="button" class="key" data-key="0" data-simple="n0">0</button>
+        <button type="button" class="key" data-key="." data-simple="dt">.</button>
+        <button type="button" class="key key-fn" data-key="EE" data-layer="sci">×10ˣ</button>
+        <button type="button" class="key key-fn" data-key="ans" data-layer="sci">Ans</button>
+        <button type="button" class="key key-eq" data-key="=" data-simple="eq">=</button>
+      </div>
     </div>
 
     <div class="conv-pane" id="conv-pane" role="region" aria-label="Unit converter" tabindex="-1" hidden>
@@ -178,16 +204,15 @@
         <button type="button" class="key key-fn" data-conv-key="ANS" title="Load last calculator answer">Ans</button>
         <button type="button" class="key key-eq conv-send" data-conv-key="SEND" title="Send converted value to calculator">→Calc</button>
 
-        <button type="button" class="key conv-span-2" data-conv-key="0">0</button>
+        <button type="button" class="key conv-span-3" data-conv-key="0">0</button>
         <button type="button" class="key" data-conv-key=".">.</button>
-        <button type="button" class="key key-conv conv-span-2" id="btn-conv-exit" data-conv-key="EXIT" title="Return to calculator">Calc</button>
       </div>
     </div>
 
     <footer class="calc-foot">
       <p>
         <a href="LICENSE">GPL-3.0</a>
-        · <span id="app-version">v0.1.42</span>
+        · <span id="app-version">v0.1.43</span>
         · Made with <span class="heart" role="img" aria-label="love">❤️</span> 🇬🇧
       </p>
     </footer>
@@ -234,11 +259,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="static/js/store.js?v=0.1.42"></script>
-<script src="static/js/theme.js?v=0.1.42"></script>
-<script src="static/js/calc.js?v=0.1.42"></script>
-<script src="static/js/convert.js?v=0.1.42"></script>
-<script src="static/js/manual.js?v=0.1.42"></script>
-<script src="static/js/app.js?v=0.1.42"></script>
+<script src="static/js/store.js?v=0.1.43"></script>
+<script src="static/js/theme.js?v=0.1.43"></script>
+<script src="static/js/calc.js?v=0.1.43"></script>
+<script src="static/js/convert.js?v=0.1.43"></script>
+<script src="static/js/manual.js?v=0.1.43"></script>
+<script src="static/js/app.js?v=0.1.43"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
 # Seclusa Calc
 
-A private scientific calculator with a built-in unit converter.
+A private calculator with Simple, Scientific, and Conversion modes.
 
-- Everyday arithmetic plus percentages, powers, roots, trigonometry, logarithms, memory, and last answer.
-- Built-in unit converter across 11 categories (78 units), with quick transfer back to the calculator.
+- Simple mode for everyday arithmetic, percent, and memory.
+- Scientific mode for powers, roots, trigonometry, logarithms, and last answer.
+- Conversion mode across 11 categories (78 units), with quick transfer back to the calculator.
 - Light and dark themes.
 - Works offline once loaded and can be added to your home screen. No accounts, no adverts, and everything stays on your device.
 - Open: https://ambr3.github.io/calc/

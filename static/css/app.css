@@ -231,6 +231,48 @@ html[data-theme="dark"] .theme-btn[aria-expanded="true"] {
 .top-btn:active,
 .theme-btn:active { transform: scale(.96); }
 
+/* ----------------------------------------------------------- mode strip */
+
+.mode-strip {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.mode-chip {
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--key-fn-edge);
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--key-fn) 90%, #fff) 0%,
+      var(--key-fn) 55%,
+      color-mix(in srgb, var(--key-fn) 84%, #000) 100%);
+  color: var(--key-fn-ink);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, #000 28%, transparent);
+  transition: transform .06s ease, filter .1s ease, background .12s ease, color .12s ease;
+}
+.mode-chip:hover { filter: brightness(1.06); }
+.mode-chip:active { transform: translateY(1px); }
+.mode-chip[aria-selected="true"] {
+  color: #1a0c04;
+  border-color: var(--warm-strong);
+  background: var(--warm);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 40%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, #000 25%, transparent);
+}
+
 /* ---------------------------------------------------------------- LCD */
 
 .readout {
@@ -370,6 +412,12 @@ html[data-theme="dark"] .theme-btn[aria-expanded="true"] {
 .display.is-error { color: #8f2a22; }
 html[data-theme="dark"] .display.is-error { color: #f0b0a8; }
 
+/* Expr + answer no longer fit one line — keep the answer whole on line 2. */
+.readout-line.is-stacked .expr,
+.readout-line.is-stacked .display {
+  display: block;
+}
+
 .readout-line.is-conv {
   word-break: normal;
   overflow-wrap: break-word;
@@ -391,12 +439,76 @@ html[data-theme="dark"] .display.is-error { color: #f0b0a8; }
   position: relative;
   z-index: 1;
   flex: 1 1 auto;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(10, minmax(40px, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
   min-height: 0;
   padding: 0;
+}
+
+.pad-mem {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 36px;
+}
+
+.pad-funcs {
+  flex: 1 1 42%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.pad-funcs > .key[data-slot="f1"] { grid-area: 1 / 1; }
+.pad-funcs > .key[data-slot="f2"] { grid-area: 1 / 2; }
+.pad-funcs > .key[data-slot="f3"] { grid-area: 1 / 3; }
+.pad-funcs > .key[data-slot="f4"] { grid-area: 1 / 4; }
+.pad-funcs > .key[data-slot="f5"] { grid-area: 1 / 5; }
+.pad-funcs > .key[data-slot="f6"] { grid-area: 1 / 6; }
+.pad-funcs > .key[data-slot="f7"] { grid-area: 2 / 1; }
+.pad-funcs > .key[data-slot="f8"] { grid-area: 2 / 2; }
+.pad-funcs > .key[data-slot="f9"] { grid-area: 2 / 3; }
+.pad-funcs > .key[data-slot="f10"] { grid-area: 2 / 4; }
+.pad-funcs > .key[data-slot="f11"] { grid-area: 2 / 5; }
+.pad-funcs > .key[data-slot="f12"] { grid-area: 2 / 6; }
+.pad-funcs > .key[data-slot="f13"] { grid-area: 3 / 1; }
+.pad-funcs > .key[data-slot="f14"] { grid-area: 3 / 2; }
+.pad-funcs > .key[data-slot="f15"] { grid-area: 3 / 3; }
+.pad-funcs > .key[data-slot="f16"] { grid-area: 3 / 4; }
+.pad-funcs > .key[data-slot="f17"] { grid-area: 3 / 5; }
+.pad-funcs > .key[data-slot="f18"] { grid-area: 3 / 6; }
+.pad-funcs > .key[data-slot="f19"] { grid-area: 4 / 1; }
+.pad-funcs > .key[data-slot="f20"] { grid-area: 4 / 2; }
+.pad-funcs > .key[data-slot="f21"] { grid-area: 4 / 3; }
+.pad-funcs > .key[data-slot="f22"] { grid-area: 4 / 4; }
+.pad-funcs > .key[data-slot="f23"] { grid-area: 4 / 5; }
+.pad-funcs > .key[data-slot="f24"] { grid-area: 4 / 6; }
+
+.pad-funcs > .key[data-sci-page="2"] { display: none; }
+body.is-second .pad-funcs > .key[data-sci-page="1"] { display: none; }
+body.is-second .pad-funcs > .key[data-sci-page="2"] { display: flex; }
+
+.pad-nums {
+  flex: 1 1 48%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.pad-nums .key {
+  font-size: 24px;
+}
+.pad-nums .key-fn {
+  font-size: 16px;
+}
+.pad-nums .key-eq {
+  font-size: 28px;
 }
 
 .key {
@@ -501,13 +613,67 @@ html[data-theme="dark"] .display.is-error { color: #f0b0a8; }
   font-weight: 750;
 }
 .key-shift[aria-pressed="true"],
-.key-conv[aria-pressed="true"] {
+.key-hyp[aria-pressed="true"] {
   color: #1a0c04;
   border-color: var(--warm-strong);
   background: var(--warm);
 }
 
-.key-zero { grid-column: span 1; }
+/* Simple layer: four-column everyday pad from the same keys. */
+.calc[data-mode="simple"] .key[data-layer="sci"],
+.calc[data-mode="simple"] .pad-funcs .key:not([data-simple]),
+.calc[data-mode="simple"] #angle-mode {
+  display: none !important;
+}
+.calc[data-mode="simple"] .key[data-simple] {
+  display: flex !important;
+}
+.calc[data-mode="simple"] .pad-mem,
+.calc[data-mode="simple"] .pad-funcs,
+.calc[data-mode="simple"] .pad-nums {
+  display: contents;
+}
+.calc[data-mode="simple"] .keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(48px, 1fr));
+  gap: 4px;
+  grid-template-areas:
+    "mc mr mm mp"
+    "ac bs pct div"
+    "n7 n8 n9 mul"
+    "n4 n5 n6 sub"
+    "n1 n2 n3 add"
+    "pm n0 dt eq";
+}
+.calc[data-mode="simple"] .key[data-simple="mc"] { grid-area: mc; }
+.calc[data-mode="simple"] .key[data-simple="mr"] { grid-area: mr; }
+.calc[data-mode="simple"] .key[data-simple="mm"] { grid-area: mm; }
+.calc[data-mode="simple"] .key[data-simple="mp"] { grid-area: mp; }
+.calc[data-mode="simple"] .key[data-simple="ac"] { grid-area: ac; }
+.calc[data-mode="simple"] .key[data-simple="bs"] { grid-area: bs; }
+.calc[data-mode="simple"] .key[data-simple="pct"] { grid-area: pct; }
+.calc[data-mode="simple"] .key[data-simple="div"] { grid-area: div; }
+.calc[data-mode="simple"] .key[data-simple="n7"] { grid-area: n7; }
+.calc[data-mode="simple"] .key[data-simple="n8"] { grid-area: n8; }
+.calc[data-mode="simple"] .key[data-simple="n9"] { grid-area: n9; }
+.calc[data-mode="simple"] .key[data-simple="mul"] { grid-area: mul; }
+.calc[data-mode="simple"] .key[data-simple="n4"] { grid-area: n4; }
+.calc[data-mode="simple"] .key[data-simple="n5"] { grid-area: n5; }
+.calc[data-mode="simple"] .key[data-simple="n6"] { grid-area: n6; }
+.calc[data-mode="simple"] .key[data-simple="sub"] { grid-area: sub; }
+.calc[data-mode="simple"] .key[data-simple="n1"] { grid-area: n1; }
+.calc[data-mode="simple"] .key[data-simple="n2"] { grid-area: n2; }
+.calc[data-mode="simple"] .key[data-simple="n3"] { grid-area: n3; }
+.calc[data-mode="simple"] .key[data-simple="add"] { grid-area: add; }
+.calc[data-mode="simple"] .key[data-simple="pm"] { grid-area: pm; }
+.calc[data-mode="simple"] .key[data-simple="n0"] { grid-area: n0; }
+.calc[data-mode="simple"] .key[data-simple="dt"] { grid-area: dt; }
+.calc[data-mode="simple"] .key[data-simple="eq"] { grid-area: eq; }
+
+.calc[data-mode="convert"] .keypad {
+  display: none;
+}
 
 .k-main,
 .k-alt {
@@ -534,10 +700,9 @@ html[data-theme="dark"] .display.is-error { color: #f0b0a8; }
   line-height: 1;
 }
 
-body.is-second .k-main { display: none; }
-body.is-second .k-alt { display: block; }
-body.is-second .key:not(:has(.k-alt)) .k-main { display: block; }
-body.is-second .key-stack .k-main { display: block; }
+/* Dual-label swap only for keys that still expose a k-alt (not sci pages). */
+body.is-second .key:not([data-sci-page]):has(.k-alt) > .k-main { display: none; }
+body.is-second .key:not([data-sci-page]):has(.k-alt) > .k-alt { display: block; }
 
 /* -------------------------------------------------------- unit converter */
 
@@ -665,10 +830,12 @@ body.is-second .key-stack .k-main { display: block; }
 }
 
 .conv-span-2 { grid-column: span 2; }
+.conv-span-3 { grid-column: span 3; }
 .conv-pad .key-warn { font-size: 17px; }
 .conv-pad .key-fn { font-size: 16px; }
 .conv-pad .key-conv { font-size: 17px; letter-spacing: 0.02em; }
 .conv-send {
+  grid-row: span 2;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -1417,6 +1584,7 @@ html[data-theme="dark"] .mk-shift {
   }
   .calc { gap: 4px; padding: 6px 4px 6px; }
   .key { border-radius: 8px; }
+  .mode-chip { height: 24px; font-size: 10.5px; }
   .conv-pane { gap: 4px; }
   .conv-cat { height: 24px; padding: 0 6px; font-size: 10.5px; }
   .conv-units { padding: 4px; gap: 5px; }

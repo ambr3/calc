@@ -575,6 +575,7 @@
       memory: isFiniteNumber(init.memory) ? init.memory : 0,
       angleMode: normalizeAngleMode(init.angleMode),
       second: !!init.second,
+      hyp: !!init.hyp,
       justEvaluated: !!init.justEvaluated,
       error: !!init.error
     };
@@ -597,18 +598,16 @@
     deg: 1, rad: 1, grad: 1, rand: 1
   };
 
+  /* Remaps for keys that still share a slot (page-1 / keyboard). Page-2
+     primaries are listed in applyKey as PAGE2_DIRECT and never remap. */
   var SECOND_MAP = {
     sin: "asin", cos: "acos", tan: "atan",
-    sinh: "asinh", cosh: "acosh", tanh: "atanh",
-    ln: "exp", log: "exp10", log2: "exp2",
+    ln: "exp", log: "exp10",
     sqrt: "cbrt", "x^y": "root", "x²": "x³",
     "π": "φ", e: "rand",
-    "(": ",", ")": "abs",
-    "!": "npr",
-    floor: "round", ceil: "trunc",
-    cot: "sec", csc: "atan2",
+    "(": ",",
     "%": "frac", "1/x": "sign",
-    "±": "EE", ans: "deg"
+    "±": "EE"
   };
 
   function applyKey(session, key) {
@@ -627,12 +626,41 @@
       return s;
     }
 
-    // Resolve 2nd-function layer, then clear it (except for 2nd itself).
-    if (s.second && SECOND_MAP[k]) {
+    if (k === "hyp") {
+      s.hyp = !s.hyp;
+      return s;
+    }
+
+    /* 2nd opens Sci page 2. Page-2 primaries (and Ans on the num pad) fire as
+       labelled. Other keys still use SECOND_MAP (e.g. keyboard 2nd+sin → asin). */
+    var PAGE2_DIRECT = {
+      "!": 1, floor: 1, ceil: 1, log2: 1, cot: 1, csc: 1,
+      npr: 1, hypot: 1, gcd: 1, lcm: 1, min: 1, max: 1,
+      asin: 1, acos: 1, atan: 1, rad: 1, grad: 1, abs: 1,
+      cbrt: 1, exp: 1, exp10: 1, root: 1, frac: 1, sign: 1,
+      ans: 1
+    };
+    if (s.second && PAGE2_DIRECT[k]) {
+      s.second = false;
+    } else if (s.second && SECOND_MAP[k]) {
       k = SECOND_MAP[k];
       s.second = false;
-    } else if (s.second && k !== "DRG" && k !== "DEG" && k !== "RAD" && k !== "GRAD") {
+    } else if (s.second && k !== "DRG" && k !== "DEG" && k !== "RAD" && k !== "GRAD" && k !== "hyp") {
       s.second = false;
+    }
+
+    /* Casio-style hyp → sin/cos/tan (and inverses) become hyperbolic. */
+    if (s.hyp) {
+      var hypMap = {
+        sin: "sinh", cos: "cosh", tan: "tanh",
+        asin: "asinh", acos: "acosh", atan: "atanh"
+      };
+      if (hypMap[k]) {
+        k = hypMap[k];
+        s.hyp = false;
+      } else if (k !== "2nd" && k !== "SECOND" && k !== "DRG") {
+        s.hyp = false;
+      }
     }
 
     if (k === "AC") {
@@ -641,6 +669,7 @@
       s.justEvaluated = false;
       s.error = false;
       s.second = false;
+      s.hyp = false;
       return s;
     }
 

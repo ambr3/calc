@@ -14,6 +14,8 @@
   var manualApi = null;
   var manualMounted = false;
   var session = null;
+  var calcMode = "simple";
+  var lastPadMode = "simple";
   var convMode = false;
   var convState = null;
   var calcDirtyForConv = false;
@@ -25,6 +27,11 @@
     to: "ft",
     value: "1"
   };
+
+  function normalizeMode(mode) {
+    if (mode === "simple" || mode === "sci" || mode === "convert") return mode;
+    return "simple";
+  }
 
   var SHEET_TRIGGERS = {
     "sheet-theme": "btn-theme",
@@ -169,7 +176,6 @@
     var second = $("second-indicator");
     var convInd = $("conv-indicator");
     var convCat = $("conv-cat-chip");
-    var convBtn = $("btn-conv");
     var r = currentConvResult();
     var fromSym = window.Convert.shortUnit(r.fromUnit);
     var toSym = window.Convert.shortUnit(r.toUnit);
@@ -182,7 +188,6 @@
       convCat.hidden = !r.cat;
       convCat.textContent = r.cat ? r.cat.label.toUpperCase() : "";
     }
-    if (convBtn) convBtn.setAttribute("aria-pressed", "true");
     var copyBtn = $("btn-copy");
     if (copyBtn) copyBtn.title = "Copy result";
     document.body.classList.remove("is-second");
@@ -210,46 +215,88 @@
     if (pane && pane.focus) pane.focus({ preventScroll: true });
   }
 
-  function enterConv() {
-    if (!window.Convert) return;
-    if (session && session.second) {
-      session.second = false;
-      saveSession();
+  function paintModeStrip() {
+    var chips = document.querySelectorAll("#mode-strip [data-mode]");
+    for (var i = 0; i < chips.length; i++) {
+      var active = chips[i].getAttribute("data-mode") === calcMode;
+      chips[i].setAttribute("aria-selected", String(active));
     }
-    /* First open this visit also seeds, so a reloaded answer is not stuck
-       behind the saved converter value. Later opens seed only after Calc changes. */
-    if (calcDirtyForConv || !convOpened) {
-      var seed = readCalcSeed();
-      if (seed !== null) {
-        convState.value = formatSeedForConv(seed);
-        convState.fresh = true;
-        saveConvState();
+    var shell = document.querySelector(".calc");
+    if (shell) {
+      shell.setAttribute("data-mode", calcMode);
+      shell.setAttribute(
+        "aria-label",
+        calcMode === "simple" ? "Simple calculator"
+          : calcMode === "convert" ? "Unit converter"
+            : "Scientific calculator"
+      );
+    }
+  }
+
+  function setMode(mode, opts) {
+    opts = opts || {};
+    mode = normalizeMode(mode);
+    if (mode === "convert" && !window.Convert) return;
+
+    if (mode === "convert") {
+      if (calcMode === "simple" || calcMode === "sci") lastPadMode = calcMode;
+      if (session && session.second) {
+        session.second = false;
+        saveSession();
       }
-      calcDirtyForConv = false;
+      /* First open this visit also seeds, so a reloaded answer is not stuck
+         behind the saved converter value. Later opens seed only after Calc changes. */
+      if (calcDirtyForConv || !convOpened) {
+        var seed = readCalcSeed();
+        if (seed !== null) {
+          convState.value = formatSeedForConv(seed);
+          convState.fresh = true;
+          saveConvState();
+        }
+        calcDirtyForConv = false;
+      }
+      convOpened = true;
+      calcMode = "convert";
+      convMode = true;
+    } else {
+      if (session && mode === "simple" && (session.second || session.hyp)) {
+        session.second = false;
+        session.hyp = false;
+        saveSession();
+      }
+      calcMode = mode;
+      lastPadMode = mode;
+      convMode = false;
     }
-    convOpened = true;
-    convMode = true;
+
+    if (window.Store && window.Store.setCalcMode) window.Store.setCalcMode(calcMode);
+
     var pad = $("keypad");
     var pane = $("conv-pane");
-    if (pad) pad.hidden = true;
-    if (pane) pane.hidden = false;
-    paintConvControls();
-    paintConv();
-    focusConvPane();
+    if (pad) pad.hidden = convMode;
+    if (pane) pane.hidden = !convMode;
+    paintModeStrip();
+
+    if (convMode) {
+      paintConvControls();
+      paintConv();
+      if (opts.focus !== false) focusConvPane();
+    } else {
+      paint();
+      if (opts.focus !== false) {
+        var chip = document.querySelector('#mode-strip [data-mode="' + calcMode + '"]');
+        if (chip) chip.focus();
+      }
+    }
+  }
+
+  function enterConv() {
+    setMode("convert");
   }
 
   function exitConv(restoreFocus) {
-    if (!convMode) return;
-    convMode = false;
-    var pad = $("keypad");
-    var pane = $("conv-pane");
-    if (pane) pane.hidden = true;
-    if (pad) pad.hidden = false;
-    paint();
-    if (restoreFocus !== false) {
-      var btn = $("btn-conv");
-      if (btn) btn.focus();
-    }
+    if (!convMode && calcMode !== "convert") return;
+    setMode(lastPadMode === "simple" ? "simple" : "sci", { focus: restoreFocus !== false });
   }
 
   function pullAnsToConv() {
@@ -302,6 +349,21 @@
     line.style.setProperty("--lcd-row", row + "px");
   }
 
+  /** If expr+answer wraps mid-answer, put the whole answer on its own line. */
+  function layoutLcdAnswer() {
+    var line = $("readout-line");
+    var expr = $("expr");
+    var display = $("display");
+    if (!line || !display) return;
+    line.classList.remove("is-stacked");
+    if (line.classList.contains("is-conv")) return;
+    if (!expr || expr.hidden || !String(expr.textContent || "").length) return;
+    void line.offsetHeight;
+    var range = document.createRange();
+    range.selectNodeContents(display);
+    if (range.getClientRects().length > 1) line.classList.add("is-stacked");
+  }
+
   function paint() {
     if (convMode) {
       paintConv();
@@ -314,11 +376,9 @@
     var second = $("second-indicator");
     var convInd = $("conv-indicator");
     var convCat = $("conv-cat-chip");
-    var convBtn = $("btn-conv");
     var shiftBtn = document.querySelector('[data-key="2nd"]');
     if (convInd) convInd.hidden = true;
     if (convCat) convCat.hidden = true;
-    if (convBtn) convBtn.setAttribute("aria-pressed", "false");
     var copyBtn = $("btn-copy");
     if (copyBtn) copyBtn.title = "Copy answer";
     if (expr) {
@@ -334,6 +394,7 @@
     var line = $("readout-line");
     if (line) line.classList.remove("is-conv");
     fitLcdType();
+    layoutLcdAnswer();
     if (line && line.scrollHeight > line.clientHeight + 1) {
       line.scrollTop = line.scrollHeight;
     } else if (line) {
@@ -356,7 +417,10 @@
       second.classList.toggle("is-second", !!session.second);
     }
     if (shiftBtn) shiftBtn.setAttribute("aria-pressed", String(!!session.second));
+    var hypBtn = document.querySelector('[data-key="hyp"]');
+    if (hypBtn) hypBtn.setAttribute("aria-pressed", String(!!session.hyp));
     document.body.classList.toggle("is-second", !!session.second);
+    document.body.classList.toggle("is-hyp", !!session.hyp);
   }
 
   function press(key) {
@@ -524,6 +588,16 @@
     });
   }
 
+  function wireModes() {
+    var strip = $("mode-strip");
+    if (!strip) return;
+    strip.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-mode]");
+      if (!btn || !strip.contains(btn)) return;
+      setMode(btn.getAttribute("data-mode"));
+    });
+  }
+
   function wireConv() {
     if (!window.Convert) return;
 
@@ -578,7 +652,6 @@
         var btn = event.target.closest("[data-conv-key]");
         if (!btn || !convPad.contains(btn)) return;
         var k = btn.getAttribute("data-conv-key");
-        if (k === "EXIT") { exitConv(); return; }
         if (k === "SEND") { sendConvToCalc(); return; }
         if (k === "ANS") { pullAnsToConv(); return; }
         convState = window.Convert.applyConvKey(convState, k);
@@ -594,12 +667,7 @@
     pad.addEventListener("click", function (event) {
       var btn = event.target.closest("[data-key]");
       if (!btn || !pad.contains(btn)) return;
-      var k = btn.getAttribute("data-key");
-      if (k === "CONV") {
-        enterConv();
-        return;
-      }
-      press(k);
+      press(btn.getAttribute("data-key"));
     });
 
     document.addEventListener("keydown", function (event) {
@@ -672,12 +740,19 @@
   function boot() {
     session = loadSession();
     convState = loadConvState();
+    var savedMode = window.Store && window.Store.getCalcMode
+      ? window.Store.getCalcMode()
+      : "simple";
+    if (savedMode === "simple" || savedMode === "sci") lastPadMode = savedMode;
+    else lastPadMode = "simple";
     wireTheme();
+    wireModes();
     wireKeys();
     wireConv();
-    paint();
+    setMode(savedMode, { focus: false });
     window.addEventListener("resize", function () {
       fitLcdType();
+      layoutLcdAnswer();
     });
 
     var verMeta = document.querySelector('meta[name="version"]');
@@ -744,10 +819,10 @@
         convState = loadConvState();
         calcDirtyForConv = false;
         convOpened = false;
-        if (convMode) paintConvControls();
+        lastPadMode = "simple";
         window.Theme.set("dark");
         syncThemeChrome();
-        paint();
+        setMode("simple", { focus: false });
         closeSheet();
         toast("Cleared data on this device");
       });
