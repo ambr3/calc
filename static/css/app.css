@@ -1604,3 +1604,135 @@ html[data-theme="dark"] .mk-shift {
   .m-shift-grid { grid-template-columns: 1fr; }
   .m-kb-keys { flex: 0 0 88px; }
 }
+
+/* ------------------------------------------------------------ start-up screen */
+
+/* Always dark: it must match the manifest splash colour, whatever the theme. */
+.startup {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  background: #0a0a0a;
+  color: #f5f5f5;
+  transition: opacity .4s ease, transform .4s ease;
+  /* Safety net if JS never runs: gone after 3s, whatever happens. */
+  animation: startup-failsafe .01s linear 3s forwards;
+}
+.startup[hidden] { display: none; }
+.startup.is-leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.startup-logo-wrap {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 30px;
+}
+.startup-logo {
+  position: relative;
+  display: block;
+  width: 112px;
+  height: 112px;
+  border-radius: 24px;
+  animation: startup-pop .55s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.startup-glow {
+  position: absolute;
+  inset: -70px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(224, 138, 60, .38) 0%, rgba(224, 138, 60, 0) 68%);
+  animation: startup-fade .8s ease-out both;
+}
+.startup-ring,
+.startup-orbit {
+  position: absolute;
+  inset: -34px;
+  border-radius: 50%;
+}
+.startup-ring {
+  border: 2px solid #e08a3c;
+  opacity: 0;
+  animation: startup-ring 1.3s ease-out .6s infinite;
+}
+.startup-orbit {
+  opacity: 0;
+  animation: startup-fade .3s ease-out .6s forwards, startup-spin 1.3s linear .6s infinite;
+}
+.startup-dot {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #f0a35f;
+  box-shadow: 0 0 10px rgba(224, 138, 60, .9);
+}
+
+.startup-name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  animation: startup-rise .5s ease-out .3s both;
+}
+.startup-tag {
+  margin: 8px 0 0;
+  font-size: 13px;
+  letter-spacing: .03em;
+  color: #9a9a9a;
+  animation: startup-rise .5s ease-out .7s both;
+}
+.startup-spinner {
+  width: 22px;
+  height: 22px;
+  margin-top: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(224, 138, 60, .25);
+  border-top-color: #e08a3c;
+  animation: startup-fade .4s ease-out 1s both, startup-spin .8s linear 1s infinite;
+}
+
+@keyframes startup-pop {
+  0% { opacity: 0; transform: scale(.55); }
+  70% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes startup-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes startup-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes startup-ring {
+  0% { opacity: .8; transform: scale(.7); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes startup-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes startup-failsafe {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startup,
+  .startup * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .startup-ring,
+  .startup-orbit,
+  .startup-dot { display: none; }
+}

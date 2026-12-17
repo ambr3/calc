@@ -737,6 +737,26 @@
     });
   }
 
+  /* Start-up screen stays at least this long (from page start) so the logo
+     animation can play even when the app is ready sooner. */
+  var MIN_STARTUP_MS = 1800;
+
+  function hideStartup() {
+    var el = $("startup");
+    if (!el) return;
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      el.hidden = true;
+      return;
+    }
+    var now = window.performance && performance.now ? Math.round(performance.now()) : MIN_STARTUP_MS;
+    window.setTimeout(function () {
+      el.classList.add("is-leaving");
+      window.setTimeout(function () { el.hidden = true; }, 450);
+    }, Math.max(0, MIN_STARTUP_MS - now));
+  }
+
   function boot() {
     session = loadSession();
     convState = loadConvState();
@@ -835,6 +855,8 @@
         } catch (e) { /* ignore */ }
       });
     }
+
+    hideStartup();
   }
 
   if (document.readyState === "loading") {

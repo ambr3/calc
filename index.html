@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Seclusa Calc">
-  <meta name="version" content="0.1.43">
+  <meta name="version" content="0.1.44">
 
   <!--
     Permissions-Policy in a <meta> tag is inert. Browsers only honour it as a
@@ -29,14 +29,26 @@
 
   <title>Seclusa Calc</title>
 
-  <script src="static/js/theme-boot.js?v=0.1.43"></script>
-  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.43">
-  <link rel="stylesheet" href="static/css/app.css?v=0.1.43">
+  <script src="static/js/theme-boot.js?v=0.1.44"></script>
+  <link rel="stylesheet" href="static/css/seclusa-base.css?v=0.1.44">
+  <link rel="stylesheet" href="static/css/app.css?v=0.1.44">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="static/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="static/icons/icon-192.png">
 </head>
 <body>
+
+<div class="startup" id="startup" aria-hidden="true">
+  <div class="startup-logo-wrap">
+    <span class="startup-glow"></span>
+    <span class="startup-ring"></span>
+    <span class="startup-orbit"><span class="startup-dot"></span></span>
+    <img class="startup-logo" src="static/icons/icon.svg" alt="" width="112" height="112">
+  </div>
+  <p class="startup-name">Seclusa Calc</p>
+  <p class="startup-tag">Private. Offline. On this device.</p>
+  <span class="startup-spinner"></span>
+</div>
 
 <main class="wrap">
   <section class="calc" aria-label="Scientific calculator">
@@ -212,7 +224,7 @@
     <footer class="calc-foot">
       <p>
         <a href="LICENSE">GPL-3.0</a>
-        · <span id="app-version">v0.1.43</span>
+        · <span id="app-version">v0.1.44</span>
         · Made with <span class="heart" role="img" aria-label="love">❤️</span> 🇬🇧
       </p>
     </footer>
@@ -259,11 +271,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="static/js/store.js?v=0.1.43"></script>
-<script src="static/js/theme.js?v=0.1.43"></script>
-<script src="static/js/calc.js?v=0.1.43"></script>
-<script src="static/js/convert.js?v=0.1.43"></script>
-<script src="static/js/manual.js?v=0.1.43"></script>
-<script src="static/js/app.js?v=0.1.43"></script>
+<script src="static/js/store.js?v=0.1.44"></script>
+<script src="static/js/theme.js?v=0.1.44"></script>
+<script src="static/js/calc.js?v=0.1.44"></script>
+<script src="static/js/convert.js?v=0.1.44"></script>
+<script src="static/js/manual.js?v=0.1.44"></script>
+<script src="static/js/app.js?v=0.1.44"></script>
 </body>
 </html>
